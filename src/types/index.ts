@@ -6,7 +6,7 @@ export type SubMenuKey =
   | 'purpose-review'       // 数据用途合规审查
   | 'verification-exception' // 数据核验异常处置
   // 数据需求管理
-  | 'demand-publish'       // 数据需求发布
+  | 'demand-authenticity'  // 数据需求真实性核查
   | 'demand-audit'         // 数据需求合规审核
   // 产品定价与交付管理
   | 'pricing-supervision'  // 定价机制合规监管

@@ -7,13 +7,15 @@ import React, { useState } from 'react';
 import { SubMenuKey } from './types';
 import { ToastProvider } from './components/common/Toast';
 import { Header } from './components/common/Header';
+import { PlatformNotice } from './components/common/NotificationCenter';
 import { Sidebar } from './components/common/Sidebar';
 
 // Module views
 import { DataScopeBoundaryView } from './components/modules/compliance/DataScopeBoundaryView';
 import { DataPurposeReviewView } from './components/modules/compliance/DataPurposeReviewView';
 import { DataVerificationExceptionView } from './components/modules/compliance/DataVerificationExceptionView';
-import { DemandPublishView } from './components/modules/demand/DemandPublishView';
+import { DemandAuthenticityView } from './components/modules/demand/DemandAuthenticityView';
+import { useDemandWorkflow } from './components/modules/demand/demandWorkflow';
 import { DemandAuditView } from './components/modules/demand/DemandAuditView';
 import { PricingSupervisionView } from './components/modules/pricing/PricingSupervisionView';
 import { DeliveryComplianceView } from './components/modules/pricing/DeliveryComplianceView';
@@ -29,8 +31,6 @@ import {
   INITIAL_PURPOSE_RECORDS,
   INITIAL_VERIFICATION_ALERTS,
   INITIAL_VERIFICATION_EXCEPTIONS,
-  INITIAL_DEMANDS,
-  INITIAL_DEMAND_AUDITS,
   INITIAL_PRICE_REPORTS,
   INITIAL_PRICE_LOGS,
   INITIAL_DELIVERY_STANDARDS,
@@ -43,7 +43,6 @@ import {
 } from './mock/initialData';
 
 export function AppContent() {
-  const [currentNode, setCurrentNode] = useState('楚数智联湖北省数据基础设施节点');
   const [activeSubMenu, setActiveSubMenu] = useState<SubMenuKey>('scope-boundary');
 
   // 1. 数据范围边界管控 state
@@ -59,8 +58,8 @@ export function AppContent() {
   const [verificationExceptions, setVerificationExceptions] = useState(INITIAL_VERIFICATION_EXCEPTIONS);
 
   // 4. 数据需求管理 state
-  const [demands, setDemands] = useState(INITIAL_DEMANDS);
-  const [demandAudits, setDemandAudits] = useState(INITIAL_DEMAND_AUDITS);
+  const demandWorkflow = useDemandWorkflow();
+  const demandAudits = demandWorkflow.queue;
 
   // 5. 定价机制合规监管 state
   const [priceReports, setPriceReports] = useState(INITIAL_PRICE_REPORTS);
@@ -213,68 +212,12 @@ export function AppContent() {
   };
 
   // --- Handlers: 数据需求管理 ---
-  const handleAddDemand = (d: Parameters<typeof DemandPublishView>[0]['onAddDemand'] extends (arg: infer T) => void ? T : never) => {
-    const nextDemandNo = `REQ-20261027-${String(demands.length + 1).padStart(3, '0')}`;
-    const newDemand = {
-      ...d,
-      id: `DEM-2026-${String(demands.length + 1).padStart(3, '0')}`,
-      demandNo: nextDemandNo,
-      createTime: new Date().toISOString().replace('T', ' ').substring(0, 19)
-    };
-    setDemands((prev) => [newDemand, ...prev]);
-
-    // Also inject into audit queue
-    const newAuditItem = {
-      ...newDemand,
-      truthCheckResult: {
-        businessRegistry: '核验一致' as const,
-        creditStatus: '良好' as const,
-        businessLogicCheck: '通过' as const
-      },
-      sensitiveWordHits: [],
-      auditLevel: (newDemand.securityLevel === '核心数据'
-        ? '跨部门监管联合会审'
-        : newDemand.securityLevel === '重要数据'
-        ? '数据源与管理员人工审核'
-        : '系统自动审核') as typeof demandAudits[0]['auditLevel'],
-      auditTimeLimitHours: newDemand.securityLevel === '核心数据' ? 72 : 24,
-      remainingHours: newDemand.securityLevel === '核心数据' ? 72 : 24
-    };
-    setDemandAudits((prev) => [newAuditItem, ...prev]);
-
-    addAuditLog('需求管理日志', '数据需求发布', '新增', `提报跨省需求【${nextDemandNo}】`);
-  };
-
-  const handleUpdateDemand = (id: string, updated: Partial<typeof demands[0]>) => {
-    setDemands((prev) => prev.map((d) => (d.id === id ? { ...d, ...updated } : d)));
-    addAuditLog('需求管理日志', '数据需求发布', '修改', `修改需求内容【${id}】`);
-  };
-
-  const handleDeleteDemand = (id: string) => {
-    setDemands((prev) => prev.filter((d) => d.id !== id));
-    setDemandAudits((prev) => prev.filter((d) => d.id !== id));
-    addAuditLog('需求管理日志', '数据需求发布', '删除', `删除数据需求【${id}】`);
-  };
-
-  const handleRecallDemand = (id: string) => {
-    setDemands((prev) => prev.map((d) => (d.id === id ? { ...d, publishStatus: '草稿' } : d)));
-    setDemandAudits((prev) => prev.filter((d) => d.id !== id));
-    addAuditLog('需求管理日志', '数据需求发布', '修改', `撤回跨省数据需求【${id}】至草稿箱`);
-  };
-
   const handleAuditApprove = (id: string, opinion: string) => {
-    setDemandAudits((prev) => prev.filter((a) => a.id !== id));
-    setDemands((prev) =>
-      prev.map((d) => (d.id === id ? { ...d, publishStatus: '已通过' } : d))
-    );
+    demandWorkflow.decideCompliance(id, true, opinion);
     addAuditLog('需求管理日志', '数据需求合规审核', '审核', `审核通过需求【${id}】：${opinion}`);
   };
-
   const handleAuditReject = (id: string, reason: string) => {
-    setDemandAudits((prev) => prev.filter((a) => a.id !== id));
-    setDemands((prev) =>
-      prev.map((d) => (d.id === id ? { ...d, publishStatus: '已驳回' } : d))
-    );
+    demandWorkflow.decideCompliance(id, false, reason);
     addAuditLog('需求管理日志', '数据需求合规审核', '审核', `审核驳回需求【${id}】：${reason}`);
   };
 
@@ -409,9 +352,15 @@ export function AppContent() {
     feedbackAuditCount: feedbackAudits.filter((f) => f.transferStatus === '待转办').length
   };
 
+  const notifications: PlatformNotice[] = [
+    ...transmissionLogs.filter(r=>r.checkResult!=='合规通过').map(r=>({id:`boundary-${r.id}-${r.checkResult}`,type:'告警通知' as const,module:'数据范围边界管控',target:'scope-boundary' as const,content:`${'resourceName' in r?r.resourceName:r.productName}：${r.checkResult}；${r.actionTaken}`,time:r.checkTime})),
+    ...purposeRecords.filter(r=>r.breachLevel!=='合规通过').map(r=>({id:`purpose-${r.id}-${r.breachLevel}`,type:'告警通知' as const,module:'数据用途合规审查',target:'purpose-review' as const,content:`${r.productName}：${r.breachLevel}；${r.actionTaken}`,time:r.reviewTime})),
+    ...verificationExceptions.filter(r=>r.handleStatus!=='已闭环').map(r=>({id:`exception-${r.id}-${r.handleStatus}`,type:'告警通知' as const,module:'数据核验异常处置',target:'verification-exception' as const,content:`${r.productName}：${r.riskTier}；${r.handleStatus}`,time:r.occurTime}))
+  ];
+
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col text-slate-800 font-sans">
-      <Header currentNode={currentNode} onNodeChange={setCurrentNode} />
+      <Header notifications={notifications} demands={demandWorkflow.records} onNavigate={setActiveSubMenu} />
 
       <div className="flex-1 flex overflow-hidden">
         <Sidebar
@@ -455,19 +404,14 @@ export function AppContent() {
               />
             )}
 
-            {activeSubMenu === 'demand-publish' && (
-              <DemandPublishView
-                demands={demands}
-                onAddDemand={handleAddDemand}
-                onUpdateDemand={handleUpdateDemand}
-                onDeleteDemand={handleDeleteDemand}
-                onRecallDemand={handleRecallDemand}
-              />
+            {activeSubMenu === 'demand-authenticity' && (
+              <DemandAuthenticityView records={demandWorkflow.records} setRecords={demandWorkflow.setRecords} onGoAudit={() => setActiveSubMenu('demand-audit')} />
             )}
 
             {activeSubMenu === 'demand-audit' && (
               <DemandAuditView
                 auditItems={demandAudits}
+                workflowRecords={demandWorkflow.records}
                 onAuditApprove={handleAuditApprove}
                 onAuditReject={handleAuditReject}
                 onUrgeAudit={handleUrgeAudit}

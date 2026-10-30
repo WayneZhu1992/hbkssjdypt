@@ -79,8 +79,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: FileText,
       items: [
         {
-          key: 'demand-publish',
-          label: '数据需求发布'
+          key: 'demand-authenticity',
+          label: '数据需求真实性核查'
         },
         {
           key: 'demand-audit',
