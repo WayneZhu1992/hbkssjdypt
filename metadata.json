@@ -1,0 +1,6 @@
+{
+  "name": "跨省数据调用平台",
+  "description": "跨省数据合规验证、需求管理、定价与交付履约监管、全链路审计一体化平台",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
