@@ -192,6 +192,11 @@ export interface VerificationAlertConfig {
   autoAction: string; // 自动化处置动作
   rectifyDeadlineHours: number; // 限期整改时限（小时）
   status: '生效中' | '已暂停';
+  applicableNodes?: string[];
+  applicableProducts?: string[];
+  verificationCases?: string[];
+  escalationWorkflow?: string;
+  closureRequirements?: string[];
 }
 
 export interface VerificationExceptionRecord {

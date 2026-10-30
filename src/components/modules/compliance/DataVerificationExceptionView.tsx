@@ -32,7 +32,7 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
   onDiscloseException
 }) => {
   const { showToast } = useToast();
-  const [activeTab, setActiveTab] = useState<'records' | 'configs'>('records');
+  const [activeTab, setActiveTab] = useState<'records' | 'configs'>('configs');
 
   // Configs state
   const [selectedConfig, setSelectedConfig] = useState<VerificationAlertConfig | null>(null);
@@ -42,7 +42,12 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
     triggerCondition: '',
     autoAction: '',
     rectifyDeadlineHours: 24,
-    status: '生效中' as '生效中' | '已暂停'
+    status: '生效中' as '生效中' | '已暂停',
+    applicableNodes: '',
+    applicableProducts: '',
+    verificationCases: '',
+    escalationWorkflow: '',
+    closureRequirements: ''
   });
 
   // Records state
@@ -65,7 +70,12 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
       triggerCondition: cfg.triggerCondition,
       autoAction: cfg.autoAction,
       rectifyDeadlineHours: cfg.rectifyDeadlineHours,
-      status: cfg.status
+      status: cfg.status,
+      applicableNodes: (cfg.applicableNodes || []).join('、'),
+      applicableProducts: (cfg.applicableProducts || []).join('、'),
+      verificationCases: (cfg.verificationCases || []).join('、'),
+      escalationWorkflow: cfg.escalationWorkflow || '',
+      closureRequirements: (cfg.closureRequirements || []).join('、')
     });
     setIsEditConfigOpen(true);
   };
@@ -77,7 +87,12 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
       triggerCondition: configForm.triggerCondition.trim(),
       autoAction: configForm.autoAction.trim(),
       rectifyDeadlineHours: Number(configForm.rectifyDeadlineHours),
-      status: configForm.status
+      status: configForm.status,
+      applicableNodes: configForm.applicableNodes.split('、').map(x => x.trim()).filter(Boolean),
+      applicableProducts: configForm.applicableProducts.split('、').map(x => x.trim()).filter(Boolean),
+      verificationCases: configForm.verificationCases.split('、').map(x => x.trim()).filter(Boolean),
+      escalationWorkflow: configForm.escalationWorkflow.trim(),
+      closureRequirements: configForm.closureRequirements.split('、').map(x => x.trim()).filter(Boolean)
     });
     setIsEditConfigOpen(false);
     showToast('核验告警阈值及抽检策略已成功更新生效', 'success');
@@ -126,28 +141,28 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
         {/* Clean Underline Tabs */}
         <div className="flex items-center gap-[32px] border-b border-[#ECEEF2] mt-4">
           <button
-            onClick={() => setActiveTab('records')}
+            onClick={() => setActiveTab('configs')}
             className={`h-[44px] text-[14px] leading-[22px] font-[500] cursor-pointer transition-colors relative ${
               activeTab === 'records'
                 ? 'text-[#4C63FF] font-[600]'
                 : 'text-[#595959] hover:text-[#262626]'
             }`}
           >
-            核验异常日志记录
-            {activeTab === 'records' && (
+            核验告警配置
+            {activeTab === 'configs' && (
               <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#4C63FF]" />
             )}
           </button>
           <button
-            onClick={() => setActiveTab('configs')}
+            onClick={() => setActiveTab('records')}
             className={`h-[44px] text-[14px] leading-[22px] font-[500] cursor-pointer transition-colors relative ${
               activeTab === 'configs'
                 ? 'text-[#4C63FF] font-[600]'
                 : 'text-[#595959] hover:text-[#262626]'
             }`}
           >
-            核验告警配置
-            {activeTab === 'configs' && (
+            核验异常日志记录
+            {activeTab === 'records' && (
               <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#4C63FF]" />
             )}
           </button>
@@ -291,9 +306,19 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
         </div>
       ) : (
         /* Configs Tab */
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-[16px]">
+        <div className="space-y-4">
+          <div className="content-card bg-[#F7F9FF] border-[#CCD8FF]">
+            <div className="flex items-start gap-3">
+              <ShieldAlert className="w-5 h-5 text-[#4C63FF] mt-0.5 shrink-0" />
+              <div>
+                <h3 className="text-[16px] font-[600] text-[#262626]">核验异常分级告警功能</h3>
+                <p className="text-[14px] text-[#595959] leading-[22px] mt-1">系统建立基于风险程度的三级异常分级告警机制，针对不同严重程度的核验异常采取差异化处置措施，实现精准管控。</p>
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
           {configs.map((cfg) => (
-            <div key={cfg.id} className="content-card flex flex-col justify-between">
+            <div key={cfg.id} className="content-card flex flex-col gap-4 border-t-4" style={{borderTopColor: cfg.riskTier === '严重异常' ? '#F05252' : cfg.riskTier === '轻微异常' ? '#FAAD14' : '#FA8C16'}}>
               <div className="space-y-3">
                 <div className="flex items-center justify-between pb-2 border-b border-[#ECEEF2]">
                   <div className="flex items-center gap-2">
@@ -303,7 +328,11 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
                   <span className="tag-neutral">{cfg.status}</span>
                 </div>
 
-                <div className="text-[14px] leading-[22px] space-y-2">
+                <p className="text-[14px] text-[#595959] leading-[22px]">{cfg.riskTier === '轻微异常' ? '轻微异常：偶发超出授权频次、单次调用字段轻微超出范围且未涉及敏感数据。' : cfg.riskTier === '严重异常' ? '严重异常：调用未授权敏感数据、疑似数据倒卖或外泄、规避监管等恶意行为。' : '中等异常：持续超出授权频次、多次调用非必要字段、未按约定用途使用数据。'}</p>
+                <div className="text-[14px] leading-[22px] space-y-3">
+                  <div><div className="font-[600] mb-1">核验异常情况</div><div className="flex flex-wrap gap-1.5">{(cfg.verificationCases || []).map(x => <span key={x} className="tag-neutral">{x}</span>)}</div></div>
+                  <div><div className="font-[600] mb-1">适用业务节点</div><div className="text-[#595959]">{(cfg.applicableNodes || []).join('、')}</div></div>
+                  <div><div className="font-[600] mb-1">适用数据产品</div><div className="text-[#595959]">{(cfg.applicableProducts || []).join('、')}</div></div>
                   <div className="flex justify-between">
                     <span className="text-[#8C8C8C]">动态多维抽检率：</span>
                     <strong className="text-[#4C63FF] font-[600] tabular-nums">{cfg.sampleRate}%</strong>
@@ -327,17 +356,19 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="pt-4 mt-4 border-t border-[#ECEEF2] flex justify-end">
+              <div className="pt-4 mt-auto border-t border-[#ECEEF2]">
+                <div className="text-[13px] text-[#8C8C8C] mb-3">处置流程：{cfg.escalationWorkflow || cfg.autoAction}</div>
                 <button
                   onClick={() => handleOpenEditConfig(cfg)}
                   className="btn-primary"
                 >
                   <Edit2 className="w-4 h-4" />
-                  <span>配置阈值与预案</span>
+                  <span>编辑告警策略</span>
                 </button>
               </div>
             </div>
           ))}
+          </div>
         </div>
       )}
 
@@ -533,6 +564,26 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
               onChange={(e) => setConfigForm({ ...configForm, autoAction: e.target.value })}
               className="textarea-control w-full"
             />
+          </div>
+          <div className="col-span-2">
+            <label className="block text-[14px] text-[#595959] font-[500] mb-2">适用业务节点（用“、”分隔）</label>
+            <textarea rows={2} value={configForm.applicableNodes} onChange={(e) => setConfigForm({ ...configForm, applicableNodes: e.target.value })} className="textarea-control w-full" />
+          </div>
+          <div className="col-span-2">
+            <label className="block text-[14px] text-[#595959] font-[500] mb-2">适用数据产品（用“、”分隔）</label>
+            <textarea rows={2} value={configForm.applicableProducts} onChange={(e) => setConfigForm({ ...configForm, applicableProducts: e.target.value })} className="textarea-control w-full" />
+          </div>
+          <div className="col-span-2">
+            <label className="block text-[14px] text-[#595959] font-[500] mb-2">核验异常情况（用“、”分隔）</label>
+            <textarea rows={2} value={configForm.verificationCases} onChange={(e) => setConfigForm({ ...configForm, verificationCases: e.target.value })} className="textarea-control w-full" />
+          </div>
+          <div className="col-span-2">
+            <label className="block text-[14px] text-[#595959] font-[500] mb-2">处置流程（告警 → 权限 → 调查/响应 → 恢复或上报）</label>
+            <textarea rows={2} value={configForm.escalationWorkflow} onChange={(e) => setConfigForm({ ...configForm, escalationWorkflow: e.target.value })} className="textarea-control w-full" />
+          </div>
+          <div className="col-span-2">
+            <label className="block text-[14px] text-[#595959] font-[500] mb-2">闭环验收材料（用“、”分隔）</label>
+            <textarea rows={2} value={configForm.closureRequirements} onChange={(e) => setConfigForm({ ...configForm, closureRequirements: e.target.value })} className="textarea-control w-full" />
           </div>
         </div>
       </Modal>
