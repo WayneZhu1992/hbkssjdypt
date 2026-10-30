@@ -186,12 +186,21 @@ export interface PurposeReviewRecord {
 // 3. 数据核验异常处置
 export interface VerificationAlertConfig {
   id: string;
+  policyName?: string;
+  remarks?: string;
+  strategyRows?: { id: number; category: string; constraint: string; severity: string; action: string }[];
+  publicationStatus?: '草稿' | '已发布';
   riskTier: '轻微异常' | '中度异常' | '严重异常';
   sampleRate: number; // 抽检率(%)，如高风险>=30%，低风险>=5%
   triggerCondition: string; // 触发判定条件
   autoAction: string; // 自动化处置动作
   rectifyDeadlineHours: number; // 限期整改时限（小时）
   status: '生效中' | '已暂停';
+  applicableNodes?: string[];
+  applicableProducts?: string[];
+  verificationCases?: string[];
+  escalationWorkflow?: string;
+  closureRequirements?: string[];
 }
 
 export interface VerificationExceptionRecord {

@@ -449,6 +449,7 @@ export function AppContent() {
               <DataVerificationExceptionView
                 configs={verificationConfigs}
                 records={verificationExceptions}
+                onAddConfig={config => setVerificationConfigs(current => [...current, config])}
                 onUpdateConfig={handleUpdateVerificationConfig}
                 onDiscloseException={handleDiscloseException}
               />

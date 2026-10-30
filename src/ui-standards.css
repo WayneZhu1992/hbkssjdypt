@@ -105,12 +105,12 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  overflow-x: scroll;
-  scrollbar-gutter: stable;
+  overflow-x: auto;
   scrollbar-color: #a8afbd #eef0f4;
   scrollbar-width: auto;
   border-radius: 4px;
 }
+
 
 .ui-table-frame { min-width: 0; width: 100%; }
 .ui-table-scrollbar {
@@ -214,3 +214,10 @@
   -webkit-line-clamp: unset;
   -webkit-box-orient: initial;
 }
+
+/* Keep list headings aligned with their corresponding cell contents. */
+.ui-list-table-scroll th,
+.ui-list-table-scroll td { text-align: left; vertical-align: middle; }
+.verification-form-table td:nth-child(2) { min-width: 280px; }
+.verification-form-table td:not(:last-child) { min-width: 180px; }
+.verification-form-table button:disabled { opacity: .4; cursor: not-allowed; }

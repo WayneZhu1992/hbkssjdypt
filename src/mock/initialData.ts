@@ -528,7 +528,12 @@ export const INITIAL_VERIFICATION_ALERTS: VerificationAlertConfig[] = [
     triggerCondition: '偶发性超授权频次<10%，单次传输字段微小冗余但未涉敏感数据',
     autoAction: '触发合规告警通知，记录日志，限期提交情况说明',
     rectifyDeadlineHours: 24,
-    status: '生效中'
+    status: '生效中',
+    applicableNodes: ['楚数智联湖北省数据基础设施节点', '广东省政务服务数据节点'],
+    applicableProducts: ['企业纳税评级及社保参保产品', '公共信用核验产品'],
+    verificationCases: ['偶发超出授权频次', '单次字段轻微超出范围且未涉及敏感数据'],
+    escalationWorkflow: '自动发送合规提醒 → 24小时内提交情况说明 → 完成自查整改 → 系统复核闭环',
+    closureRequirements: ['情况说明', '自查整改报告', '调用方负责人确认']
   },
   {
     id: 'VALERT-02',
@@ -537,7 +542,12 @@ export const INITIAL_VERIFICATION_ALERTS: VerificationAlertConfig[] = [
     triggerCondition: '持续频繁越权调用、调用非必要字段、调用行为连续3次偏离申报用途',
     autoAction: '自动暂停数据调用权限，冻结访问令牌，进入人工核查队列',
     rectifyDeadlineHours: 48,
-    status: '生效中'
+    status: '生效中',
+    applicableNodes: ['楚数智联湖北省数据基础设施节点', '浙江省大数据协同枢纽', '国家数据基础设施直连中枢'],
+    applicableProducts: ['跨省异地就医结算产品', '产业链协同指数产品'],
+    verificationCases: ['持续超出授权频次', '多次调用非必要字段', '未按约定用途使用数据'],
+    escalationWorkflow: '暂停主体权限 → 启动人工调查 → 提交详细整改报告 → 合规培训 → 验收通过后恢复',
+    closureRequirements: ['人工调查记录', '整改报告', '合规培训证明', '验收结论']
   },
   {
     id: 'VALERT-03',
@@ -546,7 +556,12 @@ export const INITIAL_VERIFICATION_ALERTS: VerificationAlertConfig[] = [
     triggerCondition: '非法尝试穿透核心数据边界、疑似倒卖数据黑产、发生凭证盗用与批量导出',
     autoAction: '瞬间熔断阻断调用链路，永久注销接入资质，移交司法与监管立案',
     rectifyDeadlineHours: 0,
-    status: '生效中'
+    status: '生效中',
+    applicableNodes: ['全部业务节点'],
+    applicableProducts: ['全部数据产品'],
+    verificationCases: ['调用未授权敏感数据', '疑似数据倒卖或外泄', '规避监管等恶意行为'],
+    escalationWorkflow: '阻断全部调用链路 → 冻结账户 → 启动安全应急响应 → 上报管理层与监管部门',
+    closureRequirements: ['安全事件报告', '监管报送回执', '账户解冻审批或永久注销决定']
   }
 ];
 
