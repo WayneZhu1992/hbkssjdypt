@@ -186,6 +186,7 @@ export interface PurposeReviewRecord {
 // 3. 数据核验异常处置
 export interface VerificationAlertConfig {
   id: string;
+  policyName?: string;
   riskTier: '轻微异常' | '中度异常' | '严重异常';
   sampleRate: number; // 抽检率(%)，如高风险>=30%，低风险>=5%
   triggerCondition: string; // 触发判定条件

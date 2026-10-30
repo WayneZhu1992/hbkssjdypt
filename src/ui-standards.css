@@ -108,9 +108,10 @@
   overflow-x: scroll;
   scrollbar-gutter: stable;
   scrollbar-color: #a8afbd #eef0f4;
-  scrollbar-width: auto;
+  scrollbar-width: none;
   border-radius: 4px;
 }
+.ui-table-scroll::-webkit-scrollbar { height: 0; width: 0; }
 
 .ui-table-frame { min-width: 0; width: 100%; }
 .ui-table-scrollbar {

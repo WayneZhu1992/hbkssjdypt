@@ -305,70 +305,10 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
           </div>
         </div>
       ) : (
-        /* Configs Tab */
         <div className="space-y-4">
-          <div className="content-card bg-[#F7F9FF] border-[#CCD8FF]">
-            <div className="flex items-start gap-3">
-              <ShieldAlert className="w-5 h-5 text-[#4C63FF] mt-0.5 shrink-0" />
-              <div>
-                <h3 className="text-[16px] font-[600] text-[#262626]">核验异常分级告警功能</h3>
-                <p className="text-[14px] text-[#595959] leading-[22px] mt-1">系统建立基于风险程度的三级异常分级告警机制，针对不同严重程度的核验异常采取差异化处置措施，实现精准管控。</p>
-              </div>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-          {configs.map((cfg) => (
-            <div key={cfg.id} className="content-card flex flex-col gap-4 border-t-4" style={{borderTopColor: cfg.riskTier === '严重异常' ? '#F05252' : cfg.riskTier === '轻微异常' ? '#FAAD14' : '#FA8C16'}}>
-              <div className="space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-[#ECEEF2]">
-                  <div className="flex items-center gap-2">
-                    <span className="w-[3px] h-[14px] bg-[#4C63FF]"></span>
-                    <span className="font-[600] text-[#262626] text-[16px] leading-[24px]">{cfg.riskTier}</span>
-                  </div>
-                  <span className="tag-neutral">{cfg.status}</span>
-                </div>
-
-                <p className="text-[14px] text-[#595959] leading-[22px]">{cfg.riskTier === '轻微异常' ? '轻微异常：偶发超出授权频次、单次调用字段轻微超出范围且未涉及敏感数据。' : cfg.riskTier === '严重异常' ? '严重异常：调用未授权敏感数据、疑似数据倒卖或外泄、规避监管等恶意行为。' : '中等异常：持续超出授权频次、多次调用非必要字段、未按约定用途使用数据。'}</p>
-                <div className="text-[14px] leading-[22px] space-y-3">
-                  <div><div className="font-[600] mb-1">核验异常情况</div><div className="flex flex-wrap gap-1.5">{(cfg.verificationCases || []).map(x => <span key={x} className="tag-neutral">{x}</span>)}</div></div>
-                  <div><div className="font-[600] mb-1">适用业务节点</div><div className="text-[#595959]">{(cfg.applicableNodes || []).join('、')}</div></div>
-                  <div><div className="font-[600] mb-1">适用数据产品</div><div className="text-[#595959]">{(cfg.applicableProducts || []).join('、')}</div></div>
-                  <div className="flex justify-between">
-                    <span className="text-[#8C8C8C]">动态多维抽检率：</span>
-                    <strong className="text-[#4C63FF] font-[600] tabular-nums">{cfg.sampleRate}%</strong>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[#8C8C8C]">限期整改时限：</span>
-                    <strong className="text-[#262626] font-[600] tabular-nums">{cfg.rectifyDeadlineHours} 小时</strong>
-                  </div>
-                  <div>
-                    <span className="text-[#8C8C8C] block mb-1">触发判定条件：</span>
-                    <p className="text-[#262626] bg-[#FAFAFB] p-2.5 rounded-[4px] border border-[#ECEEF2]">
-                      {cfg.triggerCondition}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-[#8C8C8C] block mb-1">预案联动处置措施：</span>
-                    <p className="text-[#262626] bg-[#FAFAFB] p-2.5 rounded-[4px] border border-[#ECEEF2]">
-                      {cfg.autoAction}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-4 mt-auto border-t border-[#ECEEF2]">
-                <div className="text-[13px] text-[#8C8C8C] mb-3">处置流程：{cfg.escalationWorkflow || cfg.autoAction}</div>
-                <button
-                  onClick={() => handleOpenEditConfig(cfg)}
-                  className="btn-primary"
-                >
-                  <Edit2 className="w-4 h-4" />
-                  <span>编辑告警策略</span>
-                </button>
-              </div>
-            </div>
-          ))}
-          </div>
+          <div className="content-card bg-[#F7F9FF] border-[#CCD8FF]"><div className="flex items-start gap-3"><ShieldAlert className="w-5 h-5 text-[#4C63FF]"/><div><h3 className="text-[16px] font-[600]">核验异常分级告警功能</h3><p className="text-[14px] text-[#595959] mt-1">系统建立基于风险程度的三级异常分级告警机制，针对不同严重程度的核验异常采取差异化处置措施，实现精准管控。</p></div></div></div>
+          <div className="flex justify-end"><button className="btn-primary" onClick={() => { setSelectedConfig(null); setConfigForm({...configForm,triggerCondition:'',autoAction:'',applicableNodes:'',applicableProducts:'',verificationCases:'',escalationWorkflow:'',closureRequirements:''}); setIsEditConfigOpen(true); }}>＋ 新增数据核验告警规则</button></div>
+          <TableScroll columns={8}><table className="w-full text-left text-[14px]"><thead><tr><th>告警策略名称</th><th>应用业务节点</th><th>异常类别与约束条件</th><th>异常分级</th><th>处置措施</th><th>关联数据产品</th><th>策略状态</th><th>操作</th></tr></thead><tbody>{configs.map(cfg=><tr key={cfg.id}><td className="font-[600]">{cfg.policyName || `${cfg.riskTier}核验告警策略`}</td><td>{(cfg.applicableNodes||[]).join('、')}</td><td>{(cfg.verificationCases||[]).map(x=><div key={x}>{x}</div>)}<div className="text-[#8C8C8C]">约束：{cfg.triggerCondition}</div></td><td><span className={cfg.riskTier==='严重异常'?'tag-error':'tag-warning'}>{cfg.riskTier}</span></td><td>{cfg.autoAction}</td><td>{(cfg.applicableProducts||[]).join('、')}</td><td><span className="tag-success">{cfg.status}</span></td><td><button className="btn-text" onClick={()=>handleOpenEditConfig(cfg)}>编辑</button></td></tr>)}</tbody></table></TableScroll>
         </div>
       )}
 
