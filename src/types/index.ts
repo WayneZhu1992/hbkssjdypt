@@ -340,6 +340,7 @@ export interface DeliveryFeedbackAuditItem extends DeliveryFeedbackApplication {
 export type AuditLogCategory = '合规验证日志' | '需求管理日志' | '产品交付日志' | '系统操作日志';
 
 export interface FullChainAuditLog {
+  sourceSnapshot?: unknown;
   id: string;
   category: AuditLogCategory;
   timestamp: string;
@@ -356,6 +357,12 @@ export interface FullChainAuditLog {
 
 // 9. 调用行为审查管理
 export interface CallBehaviorRule {
+  productTypes?: string[]; // 适用产品类型，支持多选
+  dailyDataLimit?: number;
+  appliedNodes?: string[];
+  securityLevel?: string;
+  permissionRequirement?: string;
+  purposeRequirement?: string;
   id: string;
   ruleName: string;
   targetOrg: string; // 适用主体或“全网默认”

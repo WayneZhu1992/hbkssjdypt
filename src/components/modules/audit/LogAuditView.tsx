@@ -1,281 +1,31 @@
-import { TableScroll } from '../../common/TableScroll';
-import React, { useState } from 'react';
-import {
-  ScrollText,
-  Search,
-  Filter,
-  Eye,
-  Download,
-  ShieldCheck,
-  CheckCircle2,
-  Hash,
-  Database,
-  Calendar
-} from 'lucide-react';
-import { FullChainAuditLog, AuditLogCategory } from '../../../types';
-import { Modal } from '../../common/Modal';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, Download, RefreshCw, ShieldCheck } from 'lucide-react';
+import type { FullChainAuditLog } from '../../../types';
 import { Pagination } from '../../common/Pagination';
 import { useToast } from '../../common/Toast';
-
-interface Props {
-  logs: FullChainAuditLog[];
+import { download } from '../pricing/deliveryWorkflow';
+import { AuditEntry, AuditSources, collectAudit, sealAuditEntries, mergeAuditEntries, digest, protectedContent, readAuditLocal, relatedEntries, retention, tier, traceDemo, auditNow, ContractReport } from './auditWorkflow';
+import { Section, Field, Value, Table, Badge, Tabs, control } from './AuditUI';
+const ledgerKey='hbk-audit-ledger-v1';
+export function LogAuditView({logs,sources}:{logs:FullChainAuditLog[];sources:AuditSources}){
+ const {showToast}=useToast();const [tab,setTab]=useState('全链路日志');const [query,setQuery]=useState('');const [node,setNode]=useState('全部');const [category,setCategory]=useState('全部');const [module,setModule]=useState('全部');const [storage,setStorage]=useState('全部');const [from,setFrom]=useState('');const [to,setTo]=useState('');const [page,setPage]=useState(1);const [expanded,setExpanded]=useState(false);const [refresh,setRefresh]=useState(0);const [busy,setBusy]=useState(false);
+ const [ledger,setLedger]=useState<AuditEntry[]>(()=>readAuditLocal(ledgerKey,[]));const [selected,setSelected]=useState<AuditEntry|null>(null);const [report,setReport]=useState<ContractReport|null>(null);const [checks,setChecks]=useState<Record<string,{time:string;ok:boolean}>>(()=>readAuditLocal('hbk-audit-integrity-v1',{}));
+ const snapshot=useMemo(()=>collectAudit(logs,sources),[JSON.stringify(sources),JSON.stringify(logs),refresh]);
+ const signature=JSON.stringify([...snapshot.entries,...traceDemo()]);
+ useEffect(()=>{let cancel=false;setBusy(true);(async()=>{try{const rows:AuditEntry[]=JSON.parse(signature);const sealed=await sealAuditEntries(rows);if(cancel)return;setLedger(old=>{const next=mergeAuditEntries(old,sealed);localStorage.setItem(ledgerKey,JSON.stringify(next));return next;});}catch{showToast('日志汇集未完成，请检查浏览器存储后重试','error');}finally{if(!cancel)setBusy(false);}})();return ()=>{cancel=true;};},[signature]);
+ const filtered=ledger.filter(e=>(node==='全部'||e.node===node)&&(category==='全部'||e.category===category)&&(module==='全部'||e.module===module)&&(storage==='全部'||tier(e.time)===storage)&&(!from||e.time.slice(0,10)>=from)&&(!to||e.time.slice(0,10)<=to)&&[e.id,e.actor,e.object,e.summary,...e.refs].join(' ').toLowerCase().includes(query.toLowerCase())).sort((a,b)=>b.time.localeCompare(a.time)||a.id.localeCompare(b.id));
+ const reports=snapshot.reports.filter(r=>(node==='全部'||r.node===node)&&(!from||r.time.slice(0,10)>=from)&&(!to||r.time.slice(0,10)<=to)&&[r.id,r.order,r.contract,r.product,r.node].join(' ').toLowerCase().includes(query.toLowerCase()));
+ const pageSize=6;const total=tab==='合约履行上报'?reports.length:filtered.length;const safePage=Math.max(1,Math.min(page,Math.ceil(total/pageSize)||1));
+ async function verify(rows:AuditEntry[]){if(!rows.length)return;setBusy(true);try{const results=await Promise.all(rows.map(async e=>[e.id,{time:auditNow(),ok:e.hash===await digest(protectedContent(e))}] as const));const next={...checks,...Object.fromEntries(results)};setChecks(next);localStorage.setItem('hbk-audit-integrity-v1',JSON.stringify(next));showToast(results.every(([,r])=>r.ok)?`已校验${rows.length}条日志，内容一致`:'发现完整性异常，请核对来源记录','info');}finally{setBusy(false);}}
+ const reset=()=>{setQuery('');setNode('全部');setCategory('全部');setModule('全部');setStorage('全部');setFrom('');setTo('');setPage(1);};
+ const exportLogs=(rows:AuditEntry[])=>download('全链路审计记录.json',JSON.stringify({exported:auditNow(),scope:'当前筛选结果及本地留存快照',records:rows,checks},null,2),'application/json');
+ useEffect(()=>{window.scrollTo(0,0);document.querySelector('main')?.scrollTo(0,0);},[selected?.id,report?.id]);
+ const title=(text:string,back:()=>void)=><div className="content-card flex flex-wrap justify-between gap-4 items-center"><div><p className="text-[12px] text-[#8C8C8C]">全链路审计管理 / 日志管理</p><h1 className="text-[20px] font-semibold mt-1">{text}</h1></div><button className="btn-secondary" onClick={back}><ArrowLeft size={16}/>返回列表</button></div>;
+ if(selected){const chain=relatedEntries(ledger,selected);return <div className="space-y-4">{title('日志详情与关联溯源',()=>setSelected(null))}<div className="content-card space-y-7"><Section title="日志基本信息"><div className="grid md:grid-cols-2 gap-4">{[['日志编号',selected.id],['发生时间',selected.time],['接收时间',selected.received],['日志类型',selected.category],['业务模块',selected.module],['上报节点',selected.node],['操作主体',selected.actor],['操作类型',selected.action],['操作对象',selected.object],['操作结果',selected.result],['来源IP',selected.ip],['终端信息',selected.terminal],['数据等级',selected.sensitivity],['记录来源',selected.source]].map(([label,value])=><Value key={label} label={label||''} value={value}/> )}</div><Value label="日志摘要" value={selected.summary}/><Value label="关联业务编号" value={selected.refs.join('；')}/></Section><Section title="关联处理过程"><p className="text-[14px] text-[#8C8C8C]">按相同需求、订单、合约或交付记录编号关联，共{chain.length}条；未上报关联编号的环节不推断补齐。</p><div className="space-y-4">{chain.map(e=><div className="border-l-2 border-[#4C63FF] pl-4 text-[14px]" key={e.id}><div className="flex flex-wrap gap-2"><strong>{e.action}</strong><span>{e.module}</span><Badge text={e.result}/></div><p className="text-[#8C8C8C] mt-1">{e.time} · {e.actor} · {e.node}</p><p className="mt-1 whitespace-pre-wrap">{e.summary}</p></div>)}</div></Section><Section title="留存与完整性"><div className="grid md:grid-cols-2 gap-4"><Value label="存储分层" value={tier(selected.time)}/><Value label="留存要求" value={retention(selected)}/><Value label="校验结果" value={checks[selected.id]?<Badge text={checks[selected.id].ok?'校验一致':'完整性异常'}/>:'尚未校验'}/><Value label="校验时间" value={checks[selected.id]?.time}/></div><Value label="内容摘要值" value={selected.hash}/><p className="text-[12px] text-[#8C8C8C]">校验仅比对本地演示快照的内容摘要，不代表原始节点签名或法定存证。</p></Section><Section title="来源记录快照"><details><summary className="cursor-pointer text-[#4C63FF] text-[14px]">查看原始记录</summary><pre className="mt-3 text-[14px] bg-[#FAFAFB] border rounded p-4 whitespace-pre-wrap break-all">{JSON.stringify(selected.payload,null,2)}</pre></details></Section><div className="flex justify-end gap-3"><button className="btn-secondary" disabled={busy} onClick={()=>verify([selected])}>校验本条日志</button><button className="btn-primary" onClick={()=>exportLogs(chain)}>导出关联记录</button></div></div></div>;}
+ if(report)return <div className="space-y-4">{title('合约履行上报详情',()=>setReport(null))}<div className="content-card space-y-7"><Section title="上报基本信息"><div className="grid md:grid-cols-2 gap-4">{[['上报编号',report.id],['业务节点',report.node],['数据产品',report.product],['合约编号',report.contract],['订单编号',report.order],['履约阶段',report.stage],['交付数据量',report.amount],['履约状态',report.status],['上报时间',report.time],['上报方式',report.mode]].map(([label,value])=><Value key={label} label={label||''} value={value}/>)}</div></Section><Section title="履行与异常情况"><Value label="质量指标" value={report.quality}/><Value label="异常事件" value={report.exception}/><Value label="处置结果" value={report.outcome}/></Section><Section title="业务扩展信息">{Object.entries(report.extensions).map(([k,v])=><Value key={k} label={k} value={v}/>)}</Section><button className="btn-primary" onClick={()=>{const e=ledger.find(e=>e.refs.some(r=>report.refs.includes(r)));if(e){setReport(null);setSelected(e);}else showToast('对应日志尚未汇集，请返回刷新','info');}}>查看关联溯源</button></div></div>;
+ return <div className="space-y-4"><div className="content-card"><div className="flex flex-wrap gap-4 justify-between"><div><p className="text-[12px] text-[#8C8C8C]">全链路审计管理 / 日志管理</p><h1 className="text-[20px] font-semibold mt-1">全链路日志审计与溯源</h1></div><button className="btn-secondary" disabled={busy} onClick={()=>setRefresh(n=>n+1)}><RefreshCw size={16}/>{busy?'汇集中…':'刷新汇集'}</button></div><Tabs items={['全链路日志','合约履行上报','日志留存概览']} value={tab} onChange={s=>{setTab(s);reset();}}/></div>
+ {tab==='日志留存概览'?<div className="content-card space-y-7"><Section title="留存概况"><div className="grid grid-cols-2 xl:grid-cols-4 gap-4">{[['汇集日志',ledger.length],['永久留存',ledger.filter(e=>e.permanent).length],['已校验',Object.keys(checks).filter(id=>ledger.some(e=>e.id===id)).length],['完整性异常',Object.values(checks).filter(c=>!c.ok).length]].map(([k,v])=><div className="bg-[#FAFAFB] border rounded p-4" key={k}><p className="text-[14px] text-[#8C8C8C]">{k}</p><p className="text-[24px] font-semibold mt-2">{v}</p></div>)}</div></Section><Section title="分类留存标准"><Table heads={['日志类型','留存范围','必填字段','留存要求','管理方式']}>{['访问日志','操作日志','数据日志','交易日志'].map((c,i)=><tr key={c}><td>{c}</td><td>{['主体访问、来源IP及终端','配置、审核及处置操作','数据使用、变更与传输','合同、订单、交付及结算'][i]}</td><td>时间、主体标识、类型、对象、结果</td><td>{i>1?'重要数据操作及核心交易永久留存':'按适用法定最低期限留存'}</td><td>按等级归档、定期校验</td></tr>)}</Table><p className="text-[12px] text-[#8C8C8C]">一般日志期限按适用法律及监管要求确定；未上报的结算等环节不生成虚拟记录。</p></Section><Section title="分层与校验"><Table heads={['存储层级','时间范围','日志数量','管理要求','校验安排']}>{['热日志','温日志','归档日志'].map((s,i)=><tr key={s}><td>{s}</td><td>{['近90天','91天至1年','超过1年'][i]}</td><td>{ledger.filter(e=>tier(e.time)===s).length}</td><td>{['快速检索','低频查询','长期归档；受留存期限约束'][i]}</td><td>每月完整性校验</td></tr>)}</Table><p className="text-[14px] text-[#8C8C8C]">本地演示支持手动校验，不执行真实分层迁移、定时任务或日志销毁。</p><button className="btn-secondary" disabled={busy||!ledger.length} onClick={()=>verify(ledger)}><ShieldCheck size={16}/>校验全部日志</button></Section><Section title="标准化上报模板"><p className="text-[14px] text-[#595959]">节点按统一字段上报访问、操作、数据及交易日志；合约履行信息支持日常批量与关键事件上报，行业属性保留在扩展字段中。</p><button className="btn-secondary" onClick={()=>download('日志及合约履行上报模板.json',JSON.stringify({日志:{日志编号:'',发生时间:'',主体唯一标识:'',业务节点:'',日志类型:'访问日志/操作日志/数据日志/交易日志',操作类型:'',操作对象:'',操作结果:'',来源IP:'',终端信息:'',关联需求编号:'',关联订单编号:'',关联合约编号:'',数据敏感等级:'',扩展字段:{}},合约履行:{上报编号:'',业务节点:'',合约编号:'',订单编号:'',履约阶段:'',实际交付量:0,履约状态:'',质量指标:{},异常事件:[],处置结果:'',上报方式:'每日批量/关键事件',扩展字段:{}}},null,2),'application/json')}><Download size={16}/>下载标准模板</button></Section></div>:<div className="content-card space-y-4"><div className="grid md:grid-cols-3 gap-4"><Field label="关键词"><input aria-label="审计日志检索" className={control} placeholder="需求、订单、合约编号或名称" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></Field><Field label="业务节点"><select className={control} value={node} onChange={e=>{setNode(e.target.value);setPage(1);}}><option>全部</option>{[...new Set(ledger.map(e=>e.node))].sort().map(n=><option key={n}>{n}</option>)}</select></Field><div className="flex items-end gap-3"><button className="btn-secondary" onClick={()=>setExpanded(!expanded)}>{expanded?'收起筛选':'展开筛选'}</button><button className="btn-secondary" onClick={reset}>重置</button></div></div>{expanded&&<div className="grid md:grid-cols-3 gap-4">{tab==='全链路日志'&&<><Field label="日志类型"><select className={control} value={category} onChange={e=>{setCategory(e.target.value);setPage(1);}}>{['全部','访问日志','操作日志','数据日志','交易日志'].map(s=><option key={s}>{s}</option>)}</select></Field><Field label="业务模块"><select className={control} value={module} onChange={e=>{setModule(e.target.value);setPage(1);}}><option>全部</option>{[...new Set(ledger.map(e=>e.module))].map(s=><option key={s}>{s}</option>)}</select></Field><Field label="存储层级"><select className={control} value={storage} onChange={e=>{setStorage(e.target.value);setPage(1);}}>{['全部','热日志','温日志','归档日志'].map(s=><option key={s}>{s}</option>)}</select></Field></>}<Field label="开始日期"><input type="date" className={control} value={from} onChange={e=>{setFrom(e.target.value);setPage(1);}}/></Field><Field label="结束日期"><input type="date" className={control} value={to} onChange={e=>{setTo(e.target.value);setPage(1);}}/></Field></div>}<div className="flex flex-wrap justify-between items-center gap-3"><span className="text-[14px] text-[#8C8C8C]">共{total}条记录</span>{tab==='全链路日志'&&<div className="flex gap-3"><button className="btn-secondary" disabled={busy||!filtered.length} onClick={()=>verify(filtered)}>校验筛选日志</button><button className="btn-secondary" onClick={()=>exportLogs(filtered)}>导出日志</button></div>}</div>
+ {tab==='全链路日志'?<Table heads={['发生时间','业务模块','日志类型','操作主体','操作对象','操作类型','操作结果','业务节点','日志编号','操作']}>
+ {filtered.slice((safePage-1)*pageSize,safePage*pageSize).map(e=><tr key={e.id}><td>{e.time}</td><td>{e.module}</td><td>{e.category}</td><td>{e.actor}</td><td>{e.object}</td><td>{e.action}</td><td><Badge text={e.result}/></td><td>{e.node}</td><td>{e.id}</td><td><button className="btn-text" onClick={()=>setSelected(e)}>详情与溯源</button></td></tr>)}{!total&&<tr><td colSpan={10} className="text-center py-10 text-[#8C8C8C]">暂无符合条件的日志</td></tr>}</Table>:<Table heads={['上报编号','业务节点','数据产品','合约编号','订单编号','履约阶段','履约状态','上报时间','操作']}>{reports.slice((safePage-1)*pageSize,safePage*pageSize).map(r=><tr key={r.id}><td>{r.id}</td><td>{r.node}</td><td>{r.product}</td><td>{r.contract}</td><td>{r.order}</td><td>{r.stage}</td><td><Badge text={r.status}/></td><td>{r.time}</td><td><button className="btn-text" onClick={()=>setReport(r)}>详情</button></td></tr>)}{!total&&<tr><td colSpan={9} className="text-center py-10 text-[#8C8C8C]">暂无合约履行上报，请先查看交付履约或反馈模块产生演示记录</td></tr>}</Table>}
+ <Pagination totalItems={total} currentPage={safePage} pageSize={pageSize} onPageChange={setPage}/><p className="text-[12px] text-[#8C8C8C]">汇集现有业务记录及本地处理历史。关联样例以“全链路关联演示样例”标注；刷新不会覆盖已留存快照。</p></div>}</div>;
 }
-
-export const LogAuditView: React.FC<Props> = ({ logs }) => {
-  const { showToast } = useToast();
-  const [activeTab, setActiveTab] = useState<AuditLogCategory>('合规验证日志');
-
-  const [searchQuery, setSearchQuery] = useState('');
-  const [actionFilter, setActionFilter] = useState('全部');
-  const [tierFilter, setTierFilter] = useState('全部');
-  const [page, setPage] = useState(1);
-
-  const [selectedLog, setSelectedLog] = useState<FullChainAuditLog | null>(null);
-  const [isDetailOpen, setIsDetailOpen] = useState(false);
-
-  const handleExport = () => {
-    showToast(`已成功导出【${activeTab}】全链路不可篡改审计数据包（JSON/CSV）`, 'success');
-  };
-
-  const filteredLogs = logs.filter((log) => {
-    const matchTab = log.category === activeTab;
-    const matchSearch =
-      log.operator.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      log.contentSummary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      log.sourceIp.includes(searchQuery) ||
-      log.actionModule.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchAction = actionFilter === '全部' || log.actionType === actionFilter;
-    const matchTier = tierFilter === '全部' || log.storageTier === tierFilter;
-    return matchTab && matchSearch && matchAction && matchTier;
-  });
-
-  return (
-    <div className="space-y-[16px]">
-      {/* Title */}
-      <div className="content-card">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-[12px] leading-[20px] text-[#8C8C8C]">
-              全链路审计管理 / 日志管理
-            </div>
-            <h2 className="text-[20px] font-[600] leading-[28px] text-[#262626] mt-1">
-              全链路合规审计与不可篡改存证日志
-            </h2>
-          </div>
-
-          <button onClick={handleExport} className="btn-secondary">
-            <Download className="w-4 h-4 text-[#8C8C8C]" />
-            <span>导出审计存证</span>
-          </button>
-        </div>
-
-        {/* Clean Underline Tabs (Height 44px, Gap 32px) */}
-        <div className="flex items-center gap-[32px] border-b border-[#ECEEF2] mt-4">
-          {(['合规验证日志', '需求管理日志', '产品交付日志', '系统操作日志'] as AuditLogCategory[]).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => {
-                setActiveTab(tab);
-                setPage(1);
-              }}
-              className={`h-[44px] text-[14px] leading-[22px] font-[500] cursor-pointer transition-colors relative ${
-                activeTab === tab
-                  ? 'text-[#4C63FF] font-[600]'
-                  : 'text-[#595959] hover:text-[#262626]'
-              }`}
-            >
-              {tab}
-              {activeTab === tab && (
-                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#4C63FF]" />
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Filter Zone */}
-      <div className="content-card">
-        <div className="flex flex-wrap items-center gap-[24px]">
-          <div className="relative w-[300px]">
-            <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#8C8C8C]" />
-            <input
-              type="text"
-              placeholder="检索操作专员、IP、模块或内容摘要..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="input-control w-full pl-9"
-            />
-          </div>
-
-          <div className="flex items-center gap-3 text-[14px] text-[#595959]">
-            <Filter className="w-4 h-4 text-[#8C8C8C]" />
-            <span>动作类型：</span>
-            <select
-              value={actionFilter}
-              onChange={(e) => setActionFilter(e.target.value)}
-              className="input-control w-[140px] cursor-pointer"
-            >
-              <option value="全部">全部动作</option>
-              <option value="新增">新增</option>
-              <option value="修改">修改</option>
-              <option value="删除">删除</option>
-              <option value="审核">审核</option>
-              <option value="阻断">阻断</option>
-              <option value="转办">转办</option>
-              <option value="规则变更">规则变更</option>
-            </select>
-          </div>
-
-          <div className="flex items-center gap-3 text-[14px] text-[#595959]">
-            <Database className="w-4 h-4 text-[#8C8C8C]" />
-            <span>分层存储：</span>
-            <select
-              value={tierFilter}
-              onChange={(e) => setTierFilter(e.target.value)}
-              className="input-control w-[140px] cursor-pointer"
-            >
-              <option value="全部">全部分层</option>
-              <option value="热存(实时)">热存(实时)</option>
-              <option value="温存(近期)">温存(近期)</option>
-              <option value="归档冷存">归档冷存</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Table Container */}
-      <div className="content-card">
-        <div className="min-w-0">
-          <TableScroll columns={11}><table className="w-full text-left text-[14px] leading-[22px] text-[#262626]">
-            <thead className="bg-[#FAFAFB] text-[#262626] font-[600] border-b border-[#ECEEF2]">
-              <tr className="h-[48px]">
-                <th className="px-[12px]">日志流水号</th>
-                <th className="px-[12px]">发生时间戳</th>
-                <th className="px-[12px]">操作主体</th><th className="px-[12px]">操作角色</th>
-                <th className="px-[12px]">来源IP</th>
-                <th className="px-[12px]">所属业务模块</th>
-                <th className="px-[12px]">动作类型</th>
-                <th className="px-[12px]">操作事件内容摘要</th>
-                <th className="px-[12px]">存储分层</th>
-                <th className="px-[12px]">国密验签</th>
-                <th className="px-[12px] text-center w-[90px]">存证</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#ECEEF2]">
-              {filteredLogs.slice((page - 1) * 6, page * 6).map((log) => (
-                <tr key={log.id} className="h-[52px] hover:bg-[#F7F9FF] transition-colors">
-                  <td className="px-[12px] font-mono font-[500] text-[#262626]">{log.id}</td>
-                  <td className="px-[12px] font-mono text-[#595959]">{log.timestamp}</td>
-                  <td className="px-[12px]">
-                    {log.operator}</td><td className="px-[12px]">{log.operatorRole}
-                  </td>
-                  <td className="px-[12px] font-mono text-[#595959]">{log.sourceIp}</td>
-                  <td className="px-[12px] font-[500] text-[#262626]">{log.actionModule}</td>
-                  <td className="px-[12px]">
-                    <span className="tag-neutral">
-                      {log.actionType}
-                    </span>
-                  </td>
-                  <td className="px-[12px] max-w-[220px] truncate text-[#595959]" title={log.contentSummary}>
-                    {log.contentSummary}
-                  </td>
-                  <td className="px-[12px]">
-                    <span className="tag-info">
-                      {log.storageTier}
-                    </span>
-                  </td>
-                  <td className="px-[12px]">
-                    <span className="tag-success">
-                      {log.verifyStatus}
-                    </span>
-                  </td>
-                  <td className="px-[12px] text-center">
-                    <button
-                      onClick={() => {
-                        setSelectedLog(log);
-                        setIsDetailOpen(true);
-                      }}
-                      className="btn-text"
-                    >
-                      详情
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {filteredLogs.length === 0 && (
-                <tr>
-                  <td colSpan={11} className="px-[12px] py-12 text-center text-[#8C8C8C]">
-                    当前分类下暂无操作日志记录
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table></TableScroll>
-        </div>
-
-        <Pagination
-          totalItems={filteredLogs.length}
-          currentPage={page}
-          pageSize={6}
-          onPageChange={setPage}
-        />
-      </div>
-
-      {/* Modal: View Log Detail */}
-      <Modal
-        isOpen={isDetailOpen}
-        onClose={() => setIsDetailOpen(false)}
-        title={`审计存证原始哈希校验凭证 - ${selectedLog?.id || ''}`}
-        maxWidth="lg"
-        footer={
-          <button onClick={() => setIsDetailOpen(false)} className="btn-secondary">
-            关闭
-          </button>
-        }
-      >
-        {selectedLog && (
-          <div className="space-y-4 text-[14px] leading-[22px]">
-            <div className="grid grid-cols-2 gap-3 bg-[#FAFAFB] p-4 rounded-[4px] border border-[#ECEEF2]">
-              <div>
-                <span className="text-[#8C8C8C]">日志类别：</span>
-                <span className="font-[600] text-[#262626]">{selectedLog.category}</span>
-              </div>
-              <div>
-                <span className="text-[#8C8C8C]">记录时间：</span>
-                <span className="font-mono text-[#595959]">{selectedLog.timestamp}</span>
-              </div>
-              <div>
-                <span className="text-[#8C8C8C]">操作人：</span>
-                <span className="font-[500] text-[#262626]">{selectedLog.operator} ({selectedLog.operatorRole})</span>
-              </div>
-              <div>
-                <span className="text-[#8C8C8C]">操作客户端IP：</span>
-                <span className="font-mono text-[#262626]">{selectedLog.sourceIp}</span>
-              </div>
-            </div>
-
-            <div>
-              <div className="font-[600] text-[#262626] mb-1.5 flex items-center gap-2">
-                <span className="w-[3px] h-[14px] bg-[#4C63FF]"></span>
-                <span>事件详细日志明细</span>
-              </div>
-              <p className="p-3 bg-[#FAFAFB] rounded-[4px] border border-[#ECEEF2] text-[#262626] leading-[22px] font-mono text-[14px]">
-                {selectedLog.contentSummary}
-              </p>
-            </div>
-
-            <div className="p-3.5 bg-[#262626] text-white rounded-[4px] font-mono text-[14px] space-y-1.5">
-              <div className="text-[#667AFF] font-[600] flex items-center gap-2">
-                <Hash className="w-4 h-4" />
-                <span>不可篡改存证与时间戳锚定</span>
-              </div>
-              <div className="break-all text-[#BFBFBF]">SHA256_HASH: {selectedLog.integrityHash}</div>
-              <div className="text-[#13BFA6]">国家授时中心NTP防抵赖时间戳已签名完成</div>
-              <div className="text-[#8C8C8C] text-[12px]">数据分层归档策略：冷热分层存储（满1年自动迁移至安全加密离线介质）</div>
-            </div>
-          </div>
-        )}
-      </Modal>
-    </div>
-  );
-};

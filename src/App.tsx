@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SubMenuKey } from './types';
 import { ToastProvider } from './components/common/Toast';
 import { Header } from './components/common/Header';
@@ -21,6 +21,7 @@ import { PricingSupervisionView } from './components/modules/pricing/PricingSupe
 import { DeliveryComplianceView } from './components/modules/pricing/DeliveryComplianceView';
 import { DeliveryFeedbackView } from './components/modules/pricing/DeliveryFeedbackView';
 import { LogAuditView } from './components/modules/audit/LogAuditView';
+import { withBehaviorExamples } from './components/modules/audit/behaviorWorkflow';
 import { CallBehaviorView } from './components/modules/audit/CallBehaviorView';
 
 // Initial Mock Data
@@ -74,29 +75,34 @@ export function AppContent() {
   const [feedbackAudits, setFeedbackAudits] = useState(INITIAL_FEEDBACK_AUDITS);
 
   // 8. 全链路审计日志 state
-  const [auditLogs, setAuditLogs] = useState(INITIAL_AUDIT_LOGS);
+  const [auditLogs, setAuditLogs] = useState<typeof INITIAL_AUDIT_LOGS>(() => { try { return JSON.parse(localStorage.getItem('hbk-platform-audit-v1') || 'null') || INITIAL_AUDIT_LOGS; } catch { return INITIAL_AUDIT_LOGS; } });
 
   // 9. 调用行为审查 state
-  const [callRules, setCallRules] = useState(INITIAL_CALL_RULES);
-  const [callRecords, setCallRecords] = useState(INITIAL_CALL_RECORDS);
+  const [callRules, setCallRules] = useState<typeof INITIAL_CALL_RULES>(() => { try { return JSON.parse(localStorage.getItem('hbk-call-rules-v1') || 'null') || INITIAL_CALL_RULES; } catch { return INITIAL_CALL_RULES; } });
+  const [callRecords, setCallRecords] = useState<typeof INITIAL_CALL_RECORDS>(() => { try { return withBehaviorExamples(JSON.parse(localStorage.getItem('hbk-call-records-v1') || 'null') || INITIAL_CALL_RECORDS); } catch { return withBehaviorExamples(INITIAL_CALL_RECORDS); } });
+  useEffect(() => { localStorage.setItem('hbk-platform-audit-v1', JSON.stringify(auditLogs)); }, [auditLogs]);
+  useEffect(() => { localStorage.setItem('hbk-call-rules-v1', JSON.stringify(callRules)); }, [callRules]);
+  useEffect(() => { localStorage.setItem('hbk-call-records-v1', JSON.stringify(callRecords)); }, [callRecords]);
 
   // Append new audit log helper
   const addAuditLog = (
     category: typeof auditLogs[0]['category'],
     module: string,
     actionType: typeof auditLogs[0]['actionType'],
-    summary: string
+    summary: string,
+    sourceSnapshot?: unknown
   ) => {
     const newLog: typeof auditLogs[0] = {
-      id: `LOG-${Math.floor(8000 + Math.random() * 1000)}`,
+      id: `LOG-${crypto.randomUUID()}`,
       category,
-      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+      timestamp: new Date().toLocaleString('sv-SE'),
       operator: '李晨阳',
       operatorRole: '合规审计主管',
       sourceIp: '10.158.42.19',
       actionModule: module,
       actionType,
       contentSummary: summary,
+      sourceSnapshot,
       storageTier: '热存(实时)',
       integrityHash: Math.random().toString(16).substring(2, 34),
       verifyStatus: '哈希校验一致'
@@ -320,28 +326,30 @@ export function AppContent() {
   const handleAddCallRule = (rule: Parameters<typeof CallBehaviorView>[0]['onAddRule'] extends (arg: infer T) => void ? T : never) => {
     const newRule = {
       ...rule,
-      id: `CR-2026-${String(callRules.length + 1).padStart(3, '0')}`,
-      updateTime: new Date().toISOString().replace('T', ' ').substring(0, 19)
+      id: `CR-${crypto.randomUUID().slice(0,8)}`,
+      updateTime: new Date().toLocaleString('sv-SE')
     };
     setCallRules((prev) => [newRule, ...prev]);
-    addAuditLog('系统操作日志', '调用行为审查管理', '新增', `发布调用行为频控规则【${newRule.ruleName}】`);
+    addAuditLog('系统操作日志', '调用行为审查管理', '新增', `发布调用行为规则【${newRule.id}】：${newRule.ruleName}`, {after:newRule});
   };
 
   const handleUpdateCallRule = (id: string, updated: Partial<typeof callRules[0]>) => {
-    setCallRules((prev) => prev.map((r) => (r.id === id ? { ...r, ...updated } : r)));
-    addAuditLog('系统操作日志', '调用行为审查管理', '修改', `更新调用行为规则【${id}】`);
+    const before = callRules.find(r => r.id === id);
+    const after = {...before, ...updated, updateTime:new Date().toLocaleString('sv-SE')};
+    setCallRules((prev) => prev.map((r) => (r.id === id ? { ...r, ...after } : r)));
+    addAuditLog('系统操作日志', '调用行为审查管理', '修改', `更新调用行为规则【${id}】`, {before, after});
   };
 
   const handleDeleteCallRule = (id: string) => {
     setCallRules((prev) => prev.filter((r) => r.id !== id));
-    addAuditLog('系统操作日志', '调用行为审查管理', '删除', `删除调用行为审查规则【${id}】`);
+    addAuditLog('系统操作日志', '调用行为审查管理', '删除', `删除调用行为审查规则【${id}】`, {before:callRules.find(r=>r.id===id)});
   };
 
   const handleInterceptCallRecord = (id: string, result: typeof callRecords[0]['interceptResult'], note: string) => {
     setCallRecords((prev) =>
       prev.map((r) => (r.id === id ? { ...r, interceptResult: result, handlingRemark: note } : r))
     );
-    addAuditLog('系统操作日志', '调用行为审查管理', '阻断', `对可疑行为【${id}】执行紧急处置：【${result}】`);
+    addAuditLog('系统操作日志', '调用行为审查管理', result === '正常放行' || result === '二次身份核验' ? '审核' : '阻断', `调用记录【${id}】处置为【${result}】：${note}`);
   };
 
   // Badge counts
@@ -448,7 +456,7 @@ export function AppContent() {
             )}
 
             {activeSubMenu === 'log-audit' && (
-              <LogAuditView logs={auditLogs} />
+              <LogAuditView logs={auditLogs} sources={{ transmissions: transmissionLogs, purposes: purposeRecords, exceptions: verificationExceptions, demands: demandWorkflow.records, calls: callRecords }} />
             )}
 
             {activeSubMenu === 'call-behavior' && (
