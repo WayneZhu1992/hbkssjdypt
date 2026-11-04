@@ -1679,7 +1679,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                   <th className="py-2.5 px-3">申请主体机构</th>
                   <th className="py-2.5 px-3">关联数据产品</th>
                   <th className="py-2.5 px-3">违约等级</th>
-                  <th className="py-2.5 px-3">命中负面规则 / 用途特征</th>
+                  <th className="py-2.5 px-3">命中负面规则</th>
                   <th className="py-2.5 px-3">触发处置动作</th>
                   <th className="py-2.5 px-3 text-right">操作</th>
                 </tr>
@@ -1853,7 +1853,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
               <div>
                 <span className="text-[#4C63FF] font-medium block mb-1 flex items-center gap-1.5">
                   <ShieldAlert className="w-3.5 h-3.5" />
-                  命中负面规则 / 限制清单条目：
+                  命中负面规则：
                 </span>
                 <p className="text-[#262626] font-medium">{selectedRecord.matchedNegativeRule}</p>
               </div>

@@ -276,7 +276,7 @@ export const CallBehaviorView: React.FC<Props> = ({
           {/* Table Container */}
           <div className="content-card">
             <div className="min-w-0">
-              <TableScroll columns={10}><table className="w-full text-left text-[14px] leading-[22px] text-[#262626]">
+              <TableScroll columns={11}><table className="w-full text-left text-[14px] leading-[22px] text-[#262626]">
                 <thead className="bg-[#FAFAFB] text-[#262626] font-[600] border-b border-[#ECEEF2]">
                   <tr className="h-[48px]">
                     <th className="px-[12px]">调用时间</th>
@@ -284,7 +284,7 @@ export const CallBehaviorView: React.FC<Props> = ({
                     <th className="px-[12px]">省份</th>
                     <th className="px-[12px]">调取数据产品</th>
                     <th className="px-[12px]">调用IP</th>
-                    <th className="px-[12px] text-right">调用速率 / 阈值</th>
+                    <th className="px-[12px] text-right">调用速率（次/分）</th><th className="px-[12px]">速率阈值（次/分）</th>
                     <th className="px-[12px] text-right">基线偏离度</th>
                     <th className="px-[12px] text-right">风险分</th>
                     <th className="px-[12px]">审查处置结果</th>
@@ -307,7 +307,7 @@ export const CallBehaviorView: React.FC<Props> = ({
                         <span className={rec.currentRate > rec.limitRate ? 'text-[#CF3D3D] font-[600]' : 'text-[#262626]'}>
                           {rec.currentRate}
                         </span>
-                        <span className="text-[#8C8C8C]"> / {rec.limitRate}次/分</span>
+                        </td><td className="px-[12px]">{rec.limitRate}
                       </td>
                       <td className="px-[12px] text-right font-mono tabular-nums">
                         <span className={rec.baselineDeviation > 100 ? 'text-[#CF3D3D] font-[600]' : 'text-[#595959]'}>
@@ -350,7 +350,7 @@ export const CallBehaviorView: React.FC<Props> = ({
                   ))}
                   {filteredRecords.length === 0 && (
                     <tr>
-                      <td colSpan={10} className="px-[12px] py-12 text-center text-[#8C8C8C]">
+                      <td colSpan={11} className="px-[12px] py-12 text-center text-[#8C8C8C]">
                         暂无符合条件的实时调用流水记录
                       </td>
                     </tr>

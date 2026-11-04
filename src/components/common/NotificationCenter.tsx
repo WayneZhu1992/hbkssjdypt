@@ -3,6 +3,7 @@ import { Bell, X } from 'lucide-react';
 import { SubMenuKey } from '../../types';
 import { DemandRecord } from '../modules/demand/demandWorkflow';
 import { ReviewProgress } from '../modules/demand/demandCompliance';
+import type { Case, Strategy } from '../modules/pricing/pricingWorkflow';
 
 export type PlatformNotice = {id:string; type:'告警通知'|'待办提醒'|'监管提醒'; module:string; target:SubMenuKey; content:string; time:string};
 export interface NotificationProps {notifications:PlatformNotice[]; demands:DemandRecord[]; onNavigate:(target:SubMenuKey)=>void;}
@@ -26,6 +27,14 @@ function demandNotices(demands:DemandRecord[]):PlatformNotice[]{
     const r=all.find(x=>x.id===id);if(!r)continue;
     for(const report of s.reports||[])if(!report.result)result.push({id:`report-${report.id}`,type:'监管提醒',module:'数据需求合规审核',target:'demand-audit',content:`${r.title}：收到业务节点举报，请及时核查反馈`,time:report.received});
     if(s.change?.status==='待复审')result.push({id:`change-${s.change.id}`,type:'监管提醒',module:'数据需求合规审核',target:'demand-audit',content:`${r.title}：实质性变更待重新合规审查`,time:s.change.received});
+  }
+  const pricing=readLocal<{strategies:Strategy[];cases:Case[]}>('hbk-pricing-supervision-v2',{strategies:[],cases:[]});
+  for(const c of pricing.cases||[]){
+    if(c.risk==='正常'||c.status==='已闭环')continue;
+    const strategy=pricing.strategies.find(s=>s.id===c.strategyId);
+    const product=strategy?.products.find(p=>p.id===c.productId);
+    const latest=c.events.at(-1);
+    result.push({id:`pricing-${c.id}-${c.status}-${latest?.time||c.time}`,type:c.status==='待核查'?'告警通知':'监管提醒',module:'定价机制合规监管',target:'pricing-supervision',content:`${product?.name||c.productId}：${c.risk}；${c.status}`,time:latest?.time||c.time});
   }
   return result;
 }

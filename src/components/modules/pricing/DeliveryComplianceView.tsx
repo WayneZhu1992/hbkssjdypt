@@ -235,7 +235,7 @@ export const DeliveryComplianceView: React.FC<Props> = ({
           {/* Table Container */}
           <div className="content-card">
             <div className="min-w-0">
-              <TableScroll columns={10}><table className="w-full text-left text-[14px] leading-[22px] text-[#262626]">
+              <TableScroll columns={11}><table className="w-full text-left text-[14px] leading-[22px] text-[#262626]">
                 <thead className="bg-[#FAFAFB] text-[#262626] font-[600] border-b border-[#ECEEF2]">
                   <tr className="h-[48px]">
                     <th className="px-[12px]">调用TraceID</th>
@@ -243,7 +243,7 @@ export const DeliveryComplianceView: React.FC<Props> = ({
                     <th className="px-[12px]">数据供给主体</th>
                     <th className="px-[12px]">数据消费主体</th>
                     <th className="px-[12px]">关联数据产品</th>
-                    <th className="px-[12px] text-right">实际耗时 / SLA限额</th>
+                    <th className="px-[12px] text-right">实际耗时</th><th className="px-[12px]">SLA限额</th>
                     <th className="px-[12px] text-right">准确率</th>
                     <th className="px-[12px]">履约状态</th>
                     <th className="px-[12px]">违约处理进展</th>
@@ -268,7 +268,7 @@ export const DeliveryComplianceView: React.FC<Props> = ({
                         <span className={r.latencyMs > r.standardLatencyMs ? 'text-[#CF3D3D] font-[600]' : 'text-[#262626]'}>
                           {r.latencyMs}ms
                         </span>
-                        <span className="text-[#8C8C8C]"> / {r.standardLatencyMs}ms</span>
+                        </td><td className="px-[12px]">{r.standardLatencyMs}ms
                       </td>
                       <td className="px-[12px] text-right font-mono tabular-nums font-[500]">
                         <span className={r.accuracyRate < 99 ? 'text-[#AD6800]' : 'text-[#109E89]'}>
@@ -311,7 +311,7 @@ export const DeliveryComplianceView: React.FC<Props> = ({
                   ))}
                   {filteredRecords.length === 0 && (
                     <tr>
-                      <td colSpan={10} className="px-[12px] py-12 text-center text-[#8C8C8C]">
+                      <td colSpan={11} className="px-[12px] py-12 text-center text-[#8C8C8C]">
                         暂无符合条件的履约监测记录
                       </td>
                     </tr>

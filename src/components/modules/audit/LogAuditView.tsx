@@ -146,12 +146,12 @@ export const LogAuditView: React.FC<Props> = ({ logs }) => {
       {/* Table Container */}
       <div className="content-card">
         <div className="min-w-0">
-          <TableScroll columns={10}><table className="w-full text-left text-[14px] leading-[22px] text-[#262626]">
+          <TableScroll columns={11}><table className="w-full text-left text-[14px] leading-[22px] text-[#262626]">
             <thead className="bg-[#FAFAFB] text-[#262626] font-[600] border-b border-[#ECEEF2]">
               <tr className="h-[48px]">
                 <th className="px-[12px]">日志流水号</th>
                 <th className="px-[12px]">发生时间戳</th>
-                <th className="px-[12px]">操作主体 / 角色</th>
+                <th className="px-[12px]">操作主体</th><th className="px-[12px]">操作角色</th>
                 <th className="px-[12px]">来源IP</th>
                 <th className="px-[12px]">所属业务模块</th>
                 <th className="px-[12px]">动作类型</th>
@@ -167,8 +167,7 @@ export const LogAuditView: React.FC<Props> = ({ logs }) => {
                   <td className="px-[12px] font-mono font-[500] text-[#262626]">{log.id}</td>
                   <td className="px-[12px] font-mono text-[#595959]">{log.timestamp}</td>
                   <td className="px-[12px]">
-                    <div className="font-[500] text-[#262626]">{log.operator}</div>
-                    <div className="text-[12px] text-[#8C8C8C]">{log.operatorRole}</div>
+                    {log.operator}</td><td className="px-[12px]">{log.operatorRole}
                   </td>
                   <td className="px-[12px] font-mono text-[#595959]">{log.sourceIp}</td>
                   <td className="px-[12px] font-[500] text-[#262626]">{log.actionModule}</td>
@@ -205,7 +204,7 @@ export const LogAuditView: React.FC<Props> = ({ logs }) => {
               ))}
               {filteredLogs.length === 0 && (
                 <tr>
-                  <td colSpan={10} className="px-[12px] py-12 text-center text-[#8C8C8C]">
+                  <td colSpan={11} className="px-[12px] py-12 text-center text-[#8C8C8C]">
                     当前分类下暂无操作日志记录
                   </td>
                 </tr>

@@ -180,14 +180,14 @@
 }
 
 .ui-list-table-scroll th {
-  min-width: 144px;
+  min-width: 0;
   width: auto;
   padding: 12px 16px;
   white-space: nowrap;
 }
 
 .ui-list-table-scroll td {
-  min-width: 144px;
+  min-width: 0;
   max-width: 360px;
   padding: 12px 16px;
   white-space: normal;
@@ -196,24 +196,28 @@
 }
 
 .ui-list-table-scroll td:last-child {
-  min-width: 160px;
+  min-width: 0;
 }
 
-/* List values must remain readable without hovering to reveal a tooltip. */
-.ui-list-table-scroll .truncate {
-  max-width: none;
-  overflow: visible;
-  text-overflow: clip;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.ui-list-table-scroll [class*="line-clamp-"] {
+/* Read-only list values use one line; full values remain available on hover. */
+.ui-list-table-scroll .ui-cell-ellipsis,
+.ui-list-table-scroll .ui-cell-ellipsis > * {
   display: block;
-  overflow: visible;
-  -webkit-line-clamp: unset;
-  -webkit-box-orient: initial;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
+.ui-list-table-scroll .truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-list-table-scroll .ui-cell-ellipsis > span { display: inline; }
+.ui-list-table-scroll td:has(button) { overflow: visible; }
+.ui-list-table-scroll td > .flex { flex-wrap: wrap; }
 
 /* Keep list headings aligned with their corresponding cell contents. */
 .ui-list-table-scroll th,

@@ -1,426 +1,82 @@
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, Download } from 'lucide-react';
+import { PriceComplianceLog, PriceMonitorReport } from '../../../types';
 import { TableScroll } from '../../common/TableScroll';
-import React, { useState } from 'react';
-import {
-  BarChart3,
-  Search,
-  Filter,
-  Eye,
-  Send,
-  AlertTriangle,
-  Scale,
-  Building,
-  TrendingUp,
-  FileText,
-  AlertOctagon
-} from 'lucide-react';
-import { PriceMonitorReport, PriceComplianceLog } from '../../../types';
-import { Modal } from '../../common/Modal';
 import { Pagination } from '../../common/Pagination';
 import { useToast } from '../../common/Toast';
-
-interface Props {
-  reports: PriceMonitorReport[];
-  logs: PriceComplianceLog[];
-  onIssueNotice: (id: string, noticeNo: string, actionType: PriceComplianceLog['disposalResult']) => void;
+import { Case, Strategy, Product, Risk, seedPricing, dateAfter, nowText, money, downloadPricing, productBasics } from './pricingWorkflow';
+interface Props {reports:PriceMonitorReport[];logs:PriceComplianceLog[];onIssueNotice:(id:string,noticeNo:string,action:PriceComplianceLog['disposalResult'])=>void;}
+const control='ui-control h-9 px-3 border border-[#D9DDE5] rounded bg-white text-[14px] w-full';
+const area='w-full border border-[#D9DDE5] rounded p-3 text-[14px] leading-[22px]';
+const risks:Risk[]=['异常高价','异常低价','疑似价格协同','疑似捆绑销售','市场集中度预警','正常'];
+const statuses=['待核查','待补充材料','待评估','待整改','待验收','持续督办','已闭环'];
+function Section({title,children}:{title:string;children:React.ReactNode}){return <section className="space-y-4"><div className="flex items-center gap-2 border-b border-[#ECEEF2] pb-3"><span className="w-1 h-4 rounded-sm bg-[#4C63FF]"/><h2 className="text-[16px] font-semibold">{title}</h2></div>{children}</section>;}
+function Value({label,value}:{label:string;value:React.ReactNode}){return <div className="flex gap-3 min-w-0 text-[14px] leading-[22px]"><span className="w-[126px] shrink-0 text-[#8C8C8C]">{label}</span><span className="min-w-0 break-words whitespace-pre-wrap">{value??'—'}</span></div>;}
+function Fields({children}:{children:React.ReactNode}){return <div className="grid md:grid-cols-2 gap-x-8 gap-y-4">{children}</div>;}
+function Table({heads,children}:{heads:string[];children:React.ReactNode}){return <div className="border border-[#D9DDE5] rounded"><TableScroll columns={heads.length}><table className="w-full text-left text-[14px] leading-[22px]"><thead className="bg-[#FAFAFB] border-b border-[#D9DDE5]"><tr>{heads.map(h=><th key={h} className="px-4 py-3">{h}</th>)}</tr></thead><tbody className="divide-y divide-[#ECEEF2]">{children}</tbody></table></TableScroll></div>;}
+function Label({name,children,required=false}:{name:string;children:React.ReactNode;required?:boolean}){return <label className="block text-[14px] space-y-1.5"><span>{name}{required&&<span className="text-[#F05252]"> *</span>}</span>{children}</label>;}
+function Badge({text}:{text:string}){return <span className={['正常','已闭环','定价合理','已上架'].includes(text)?'tag-success':text==='异常高价'?'tag-error':'tag-warning'}>{text}</span>;}
+function DetailPagination({name,total,page,size,onPage,onSize}:{name:string;total:number;page:number;size:number;onPage:(page:number)=>void;onSize:(size:number)=>void}){
+ return <div role="group" aria-label={`${name}分页`} className="space-y-3"><div className="flex justify-end items-center gap-2 text-[14px] text-[#595959]"><label htmlFor={`${name}-page-size`}>每页条数</label><select id={`${name}-page-size`} aria-label={`${name}每页条数`} className="h-9 px-3 border border-[#D9DDE5] rounded bg-white" value={size} onChange={e=>{onSize(Number(e.target.value));onPage(1);}}>{[1,5,10,20].map(n=><option key={n} value={n}>{n}条 / 页</option>)}</select></div><Pagination totalItems={total} currentPage={page} pageSize={size} onPageChange={onPage}/></div>;
 }
+export const PricingSupervisionView:React.FC<Props>=({logs,onIssueNotice})=>{
+ const {showToast}=useToast();
+ const [data,setData]=useState<{strategies:Strategy[];cases:Case[]}>(()=>{try{const saved=JSON.parse(localStorage.getItem('hbk-pricing-supervision-v2')||'null');if(saved?.strategies&&saved?.cases){const historical=seedPricing(logs).strategies.filter(s=>s.id.startsWith('LEGACY-'));return {...saved,strategies:saved.strategies.map((s:Strategy)=>{const seed=historical.find(h=>h.id===s.id);return seed?{...s,products:s.products.map((p:Product)=>({...p,domain:seed.products[0].domain,level:'待核实',quality:'历史质量口径待核实',service:'历史服务范围待核实',referenceKind:'历史官方清单'}))}:s;})};}}catch{}return seedPricing(logs);});
+ useEffect(()=>localStorage.setItem('hbk-pricing-supervision-v2',JSON.stringify(data)),[data]);
+ const [tab,setTab]=useState<'collection'|'monitor'>('collection');const [detail,setDetail]=useState<{kind:'strategy'|'case';id:string;process?:boolean}|null>(null);
+ const [productPage,setProductPage]=useState(1);const [productSize,setProductSize]=useState(5);const [historyPage,setHistoryPage]=useState(1);const [historySize,setHistorySize]=useState(5);
+ const [query,setQuery]=useState('');const [node,setNode]=useState('全部节点');const [domain,setDomain]=useState('全部领域');const [productType,setProductType]=useState('全部类型');const [level,setLevel]=useState('全部等级');const [risk,setRisk]=useState('全部风险');const [status,setStatus]=useState('全部状态');const [page,setPage]=useState(1);
+ const [deadline,setDeadline]=useState(dateAfter(3));const [opinion,setOpinion]=useState('');const [conclusion,setConclusion]=useState('定价合理');const [marketOpinion,setMarketOpinion]=useState('');const [qualityOpinion,setQualityOpinion]=useState('');const [serviceOpinion,setServiceOpinion]=useState('');const [costOpinion,setCostOpinion]=useState('');const [min,setMin]=useState('');const [max,setMax]=useState('');const [sanction,setSanction]=useState('约谈警示');const [refused,setRefused]=useState(false);
+ const findStrategy=(c:Case)=>data.strategies.find(s=>s.id===c.strategyId)!;
+ const findProduct=(c:Case)=>findStrategy(c).products.find(p=>p.id===c.productId)!;
+ function open(kind:'strategy'|'case',id:string,process=false){setDetail({kind,id,process});setProductPage(1);setHistoryPage(1);setDeadline(dateAfter(3));setOpinion('');setConclusion('定价合理');setMarketOpinion('');setQualityOpinion('');setServiceOpinion('');setCostOpinion('');setMin('');setMax('');setRefused(false);}
+ function patch(c:Case,changes:Partial<Case>,action:string,note:string){setData(old=>({...old,cases:old.cases.map(x=>x.id===c.id?{...x,...changes,events:[...x.events,{time:nowText(),action,note:`经办人：李晨阳；${note}`}]}:x)}));setOpinion('');showToast(`${action}已保存（本地演示）`,'success');}
+ const validDeadline=()=>{if(!deadline||deadline<dateAfter(0)){showToast('请选择不早于今天的办理期限','warning');return false;}return true;};
+ function notify(c:Case){if(!opinion.trim()){showToast('请填写材料要求与核查意见','warning');return;}if(!validDeadline())return;const notice=`定价核查-${Date.now()}`;patch(c,{status:'待补充材料',notice,materialDeadline:deadline},'下发核查通知',`${notice}；材料提交期限：${deadline}；${opinion}；待业务节点同步送达`);if(logs.some(l=>l.id===c.id))onIssueNotice(c.id,notice,'已下发核查通知');downloadPricing(`${notice}.txt`,`价格异常核查通知书（演示）\n通知编号：${notice}\n产品：${findProduct(c).name}\n供给主体：${findStrategy(c).provider}\n提交期限：${deadline}\n材料要求：${opinion}\n请提交定价依据、成本构成及证明材料。本通知仅用于功能演示。`);}
+ function receive(c:Case,rectified=false){const p=findProduct(c);if(rectified){if(!c.rectify)return;const price=(c.rectify.min+c.rectify.max)/2;patch(c,{status:'待验收',feedback:{time:nowText(),price,description:'节点上报：已调整价格并完善独立销售方案及成本支撑，申请验收。',files:[{name:'整改报告（模拟）.txt',content:`整改后价格：${price.toFixed(2)}${p.unit}\n已整改事项：取消非必要捆绑、完善自主定价依据；附件仅为演示材料。`}]}},'接收节点整改反馈（模拟）','整改报告、调整后价格及证明材料已登记，等待监管验收');}else patch(c,{status:'待评估',materials:{time:nowText(),basis:'按数据治理、授权合规审核、接口运维和服务保障成本测算价格，附成本明细与同类产品比价说明。',cost:p.cost||p.market*0.6,quality:p.quality,service:p.service,files:[{name:'定价依据与成本说明（模拟）.txt',content:`产品：${p.name}\n单位成本：${p.cost||p.market*0.6}${p.unit}\n质量标准：${p.quality}\n服务内容：${p.service}\n本材料为业务节点上报演示样本，真实性待监管核验。`}] }},'接收节点补充材料（模拟）','已登记定价依据、成本构成、服务与质量证明，转入合理性评估');}
+ function assess(c:Case){if(![opinion,marketOpinion,qualityOpinion,serviceOpinion,costOpinion].every(x=>x.trim())){showToast('请完整填写市场、质量、服务、成本评估依据及综合意见','warning');return;}if(!c.materials){showToast('请先接收并审核节点材料','warning');return;}if(conclusion==='定价不合理'&&(!validDeadline()||min.trim()===''||max.trim()===''||!Number.isFinite(Number(min))||!Number.isFinite(Number(max))||Number(min)<0||Number(max)<Number(min))){showToast('请填写有效整改期限及合理价格区间（上限不小于下限）','warning');return;}
+ const assessment={conclusion,opinion,market:marketOpinion,quality:qualityOpinion,service:serviceOpinion,cost:costOpinion};const notice=`定价整改-${Date.now()}`;
+ patch(c,{assessment,status:conclusion==='定价合理'?'已闭环':'待整改',...(conclusion==='定价不合理'?{rectify:{notice,deadline,min:Number(min),max:Number(max),requirement:opinion},feedback:undefined}:{})},conclusion==='定价合理'?'评估合理并闭环':'下达整改通知',`${conclusion}；${opinion}${conclusion==='定价不合理'?`；${notice}；整改期限：${deadline}；目标价格区间：${min}–${max}${findProduct(c).unit}`:''}`);
+ if(conclusion==='定价不合理')downloadPricing(`${notice}.txt`,`价格整改通知书（演示）\n编号：${notice}\n产品：${findProduct(c).name}\n合理价格区间：${min}–${max}${findProduct(c).unit}\n期限：${deadline}\n整改要求：${opinion}`);}
+ function escalate(c:Case){if(!opinion.trim()){showToast('请填写处置依据和措施说明','warning');return;}if(!refused&&(!c.rectify||c.rectify.deadline>=dateAfter(0))){showToast('仅逾期未整改或有拒不整改依据时可升级处置','warning');return;}patch(c,{status:'持续督办',restriction:sanction},'升级监管处置',`${refused?'拒不整改，依据：':'逾期未整改；'}${opinion}；措施：${sanction}；措施待节点执行回执（演示）`);}
+ function accept(c:Case,pass:boolean){if(!opinion.trim()){showToast('请填写验收意见，确认价格和其他整改要求的落实情况','warning');return;}if(pass&&(!c.feedback||!c.rectify||c.feedback.price<c.rectify.min||c.feedback.price>c.rectify.max)){showToast('整改后价格须处于目标合理区间','warning');return;}
+ patch(c,{status:pass?'已闭环':'待整改',...(pass?{restriction:undefined}:{feedback:undefined})},pass?'整改验收通过':'退回继续整改',`${opinion}；${pass?'价格及整改要求已核验，结束本次处置；如有限制措施，登记解除并待节点回执':'原整改要求继续有效，请节点补充整改'}`);if(pass&&c.feedback){setData(old=>({...old,strategies:old.strategies.map(s=>s.id===c.strategyId?{...s,products:s.products.map(p=>p.id===c.productId?{...p,previous:p.price,price:c.feedback!.price,history:[...p.history,{time:nowText(),before:p.price,after:c.feedback!.price,reason:'整改验收通过（演示）'}]}:p)}:s)}));}}
+ const title=tab==='collection'?'定价信息采集分析':'定价合理性监测处置';
+ const bread=<p className="text-[12px] text-[#8C8C8C]">产品定价与交付管理 / 定价机制合规监管 / {title}{detail?` / ${detail.process?'评估与处置':'详情'}`:''}</p>;
+ const products=(s:Strategy)=>s.products.filter(p=>(domain==='全部领域'||p.domain===domain)&&(productType==='全部类型'||p.type===productType)&&(level==='全部等级'||p.level===level));
+ const isFocused=(p:Product)=>!p.referenceKind&&Math.abs((p.price-p.market)/p.market*100)>p.threshold;
+ function productTable(strategy:Strategy){return <Table heads={['产品标识','产品名称','产品类型','上报平台','产品状态','地域','服务等级','产品质量','服务内容','官方价格','计费单位','上期价格','价格变化幅度','市场参考价格','参考依据','市场偏离幅度','价格关注']} >{strategy.products.slice((productPage-1)*productSize,productPage*productSize).map(p=>{const basics=productBasics(strategy,p);return <tr key={p.id}><td>{p.id}</td><td className="font-medium">{p.name}</td><td>{basics.catalogType}</td><td>{basics.reportPlatform}</td><td><Badge text={basics.productStatus}/></td><td>{basics.region}</td><td>{p.level}</td><td>{p.quality}</td><td>{p.service}</td><td>{money(p.price)}</td><td>{p.unit}</td><td>{money(p.previous)}</td><td>{p.previous?`${((p.price-p.previous)/p.previous*100).toFixed(1)}%`:'—'}</td><td>{money(p.market)}</td><td>{p.referenceKind||'同类市场参考'}</td><td>{!p.referenceKind?`${((p.price-p.market)/p.market*100).toFixed(1)}%`:'—'}</td><td><Badge text={p.referenceKind?'待核实':isFocused(p)?p.price>p.market?'异常高价':'异常低价':'正常'}/></td></tr>;})}</Table>;}
 
-export const PricingSupervisionView: React.FC<Props> = ({
-  reports,
-  logs,
-  onIssueNotice
-}) => {
-  const { showToast } = useToast();
-  const [activeTab, setActiveTab] = useState<'report' | 'log'>('report');
-
-  // Logs state
-  const [searchLog, setSearchLog] = useState('');
-  const [conclusionFilter, setConclusionFilter] = useState('全部');
-  const [logPage, setLogPage] = useState(1);
-
-  const [selectedLog, setSelectedLog] = useState<PriceComplianceLog | null>(null);
-  const [isDetailOpen, setIsDetailOpen] = useState(false);
-  const [isNoticeModalOpen, setIsNoticeModalOpen] = useState(false);
-  const [noticeAction, setNoticeAction] = useState<PriceComplianceLog['disposalResult']>('已下发核查通知');
-  const [noticeReason, setNoticeReason] = useState('');
-
-  const handleOpenNotice = (log: PriceComplianceLog) => {
-    setSelectedLog(log);
-    setNoticeAction(log.disposalResult === '监测中' ? '已下发核查通知' : log.disposalResult);
-    setNoticeReason('');
-    setIsNoticeModalOpen(true);
-  };
-
-  const handleConfirmNotice = () => {
-    if (!selectedLog) return;
-    const autoDocNo = `价格监管发字[2026]第${Math.floor(100 + Math.random() * 900)}号`;
-    onIssueNotice(selectedLog.id, autoDocNo, noticeAction);
-    setIsNoticeModalOpen(false);
-    showToast(`已成功处置并下发公函【${autoDocNo}】，状态变更为【${noticeAction}】`, 'success');
-  };
-
-  const filteredLogs = logs.filter((l) => {
-    const matchSearch =
-      l.nodeOrg.toLowerCase().includes(searchLog.toLowerCase()) ||
-      l.productName.toLowerCase().includes(searchLog.toLowerCase()) ||
-      l.province.includes(searchLog);
-    const matchConclusion = conclusionFilter === '全部' || l.monitorConclusion === conclusionFilter;
-    return matchSearch && matchConclusion;
-  });
-
-  return (
-    <div className="space-y-[16px]">
-      {/* Title */}
-      <div className="content-card">
-        <div className="text-[12px] leading-[20px] text-[#8C8C8C]">
-          产品定价与交付管理 / 定价机制合规监管
-        </div>
-        <h2 className="text-[20px] font-[600] leading-[28px] text-[#262626] mt-1">
-          跨省数据产品定价合规监管中枢
-        </h2>
-
-        {/* Clean Underline Tabs */}
-        <div className="flex items-center gap-[32px] border-b border-[#ECEEF2] mt-4">
-          <button
-            onClick={() => setActiveTab('report')}
-            className={`h-[44px] text-[14px] leading-[22px] font-[500] cursor-pointer transition-colors relative ${
-              activeTab === 'report'
-                ? 'text-[#4C63FF] font-[600]'
-                : 'text-[#595959] hover:text-[#262626]'
-            }`}
-          >
-            统计分析报表
-            {activeTab === 'report' && (
-              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#4C63FF]" />
-            )}
-          </button>
-          <button
-            onClick={() => setActiveTab('log')}
-            className={`h-[44px] text-[14px] leading-[22px] font-[500] cursor-pointer transition-colors relative ${
-              activeTab === 'log'
-                ? 'text-[#4C63FF] font-[600]'
-                : 'text-[#595959] hover:text-[#262626]'
-            }`}
-          >
-            定价合规监测日志
-            {activeTab === 'log' && (
-              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#4C63FF]" />
-            )}
-          </button>
-        </div>
-      </div>
-
-      {activeTab === 'report' ? (
-        <div className="space-y-[16px]">
-          {/* Key Metric Strips */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-[16px]">
-            <div className="content-card">
-              <div className="text-[14px] text-[#8C8C8C] mb-1">纳入监管数据产品数</div>
-              <div className="text-[24px] font-[600] text-[#262626] font-mono tabular-nums">
-                75 <span className="text-[14px] font-normal text-[#8C8C8C]">款</span>
-              </div>
-              <div className="text-[12px] text-[#109E89] mt-1">覆盖全国跨省核心流通要素</div>
-            </div>
-
-            <div className="content-card">
-              <div className="text-[14px] text-[#8C8C8C] mb-1">全网市场平均指导单价</div>
-              <div className="text-[24px] font-[600] text-[#4C63FF] font-mono tabular-nums">
-                0.58 <span className="text-[14px] font-normal text-[#8C8C8C]">元/次</span>
-              </div>
-              <div className="text-[12px] text-[#8C8C8C] mt-1">公允价格波动区间 ±15%</div>
-            </div>
-
-            <div className="content-card">
-              <div className="text-[14px] text-[#8C8C8C] mb-1">异常价格预警线索</div>
-              <div className="text-[24px] font-[600] text-[#AD6800] font-mono tabular-nums">
-                3 <span className="text-[14px] font-normal text-[#8C8C8C]">条</span>
-              </div>
-              <div className="text-[12px] text-[#AD6800] mt-1">含高价垄断及低价倾销嫌疑</div>
-            </div>
-
-            <div className="content-card">
-              <div className="text-[14px] text-[#8C8C8C] mb-1">平均市场集中度(CR4)</div>
-              <div className="text-[24px] font-[600] text-[#262626] font-mono tabular-nums">
-                64.5%
-              </div>
-              <div className="text-[12px] text-[#8C8C8C] mt-1">处于合理竞争反垄断监测线</div>
-            </div>
-          </div>
-
-          {/* Report Grid Container */}
-          <div className="content-card">
-            <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#ECEEF2]">
-              <div className="flex items-center gap-2">
-                <span className="w-[3px] h-[14px] bg-[#4C63FF]"></span>
-                <h3 className="text-[16px] font-[600] leading-[24px] text-[#262626]">各省跨省数据产品价格公允全景视图</h3>
-              </div>
-              <span className="text-[12px] text-[#8C8C8C]">统计周期：实时滚动日更</span>
-            </div>
-
-            <div className="min-w-0">
-              <TableScroll columns={9}><table className="w-full text-left text-[14px] leading-[22px] text-[#262626]">
-                <thead className="bg-[#FAFAFB] text-[#262626] font-[600] border-b border-[#ECEEF2]">
-                  <tr className="h-[48px]">
-                    <th className="px-[12px]">省份节点</th>
-                    <th className="px-[12px]">要素产品分类</th>
-                    <th className="px-[12px] text-right">在架产品(款)</th>
-                    <th className="px-[12px] text-right">挂牌均价(元/次)</th>
-                    <th className="px-[12px] text-right">公允指导价(元)</th>
-                    <th className="px-[12px] text-right">偏离公允幅度</th>
-                    <th className="px-[12px] text-right">市场集中度CR4</th>
-                    <th className="px-[12px] text-right">HHI赫芬达尔指数</th>
-                    <th className="px-[12px]">垄断/倾销风险判定</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#ECEEF2]">
-                  {reports.map((r, idx) => (
-                    <tr key={idx} className="h-[52px] hover:bg-[#F7F9FF] transition-colors">
-                      <td className="px-[12px] font-[600] text-[#262626]">{r.province}</td>
-                      <td className="px-[12px] text-[#595959]">{r.productCategory}</td>
-                      <td className="px-[12px] text-right font-mono tabular-nums">{r.productCount}</td>
-                      <td className="px-[12px] text-right font-mono tabular-nums font-[500] text-[#262626]">¥ {r.avgPrice.toFixed(2)}</td>
-                      <td className="px-[12px] text-right font-mono tabular-nums text-[#8C8C8C]">¥ {r.marketFairPrice.toFixed(2)}</td>
-                      <td className="px-[12px] text-right font-mono tabular-nums font-[600]">
-                        <span className={r.priceDeviationRate > 20 ? 'text-[#CF3D3D]' : r.priceDeviationRate < -20 ? 'text-[#AD6800]' : 'text-[#109E89]'}>
-                          {r.priceDeviationRate > 0 ? `+${r.priceDeviationRate}%` : `${r.priceDeviationRate}%`}
-                        </span>
-                      </td>
-                      <td className="px-[12px] text-right font-mono tabular-nums">{r.cr4Ratio}%</td>
-                      <td className="px-[12px] text-right font-mono tabular-nums">{r.hhiIndex}</td>
-                      <td className="px-[12px]">
-                        {r.dumpingRisk === '正常' && <span className="tag-success">正常</span>}
-                        {r.dumpingRisk === '异常高价预警' && <span className="tag-error">异常高价预警</span>}
-                        {r.dumpingRisk === '低价倾销预警' && <span className="tag-warning">低价倾销预警</span>}
-                        {r.dumpingRisk === '垄断协同嫌疑' && <span className="tag-error">垄断协同嫌疑</span>}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table></TableScroll>
-            </div>
-          </div>
-        </div>
-      ) : (
-        /* Logs Tab */
-        <div className="space-y-[16px]">
-          {/* Filter Zone */}
-          <div className="content-card">
-            <div className="flex flex-wrap items-center gap-[24px]">
-              <div className="relative w-[300px]">
-                <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#8C8C8C]" />
-                <input
-                  type="text"
-                  placeholder="检索节点机构、数据产品或省份..."
-                  value={searchLog}
-                  onChange={(e) => setSearchLog(e.target.value)}
-                  className="input-control w-full pl-9"
-                />
-              </div>
-
-              <div className="flex items-center gap-3 text-[14px] text-[#595959]">
-                <Filter className="w-4 h-4 text-[#8C8C8C]" />
-                <span>监测结论：</span>
-                <select
-                  value={conclusionFilter}
-                  onChange={(e) => setConclusionFilter(e.target.value)}
-                  className="input-control w-[160px] cursor-pointer"
-                >
-                  <option value="全部">全部结论</option>
-                  <option value="价格合规">价格合规</option>
-                  <option value="异常高价">异常高价</option>
-                  <option value="非理性低价">非理性低价</option>
-                  <option value="搭售捆绑嫌疑">搭售捆绑嫌疑</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          {/* Table Container */}
-          <div className="content-card">
-            <div className="min-w-0">
-              <TableScroll columns={10}><table className="w-full text-left text-[14px] leading-[22px] text-[#262626]">
-                <thead className="bg-[#FAFAFB] text-[#262626] font-[600] border-b border-[#ECEEF2]">
-                  <tr className="h-[48px]">
-                    <th className="px-[12px]">上报监测时间</th>
-                    <th className="px-[12px]">节点所属省份</th>
-                    <th className="px-[12px]">经营供给主体</th>
-                    <th className="px-[12px]">数据产品</th>
-                    <th className="px-[12px] text-right">官方指导价</th>
-                    <th className="px-[12px] text-right">实际执行均价</th>
-                    <th className="px-[12px]">监测核验结论</th>
-                    <th className="px-[12px]">核查通知书编号</th>
-                    <th className="px-[12px]">处置闭环状态</th>
-                    <th className="px-[12px] text-center w-[140px]">监管操作</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#ECEEF2]">
-                  {filteredLogs.slice((logPage - 1) * 6, logPage * 6).map((item) => (
-                    <tr key={item.id} className="h-[52px] hover:bg-[#F7F9FF] transition-colors">
-                      <td className="px-[12px] font-mono text-[#595959]">{item.reportTime}</td>
-                      <td className="px-[12px] font-[500] text-[#262626]">{item.province}</td>
-                      <td className="px-[12px] font-[500] text-[#262626] max-w-[150px] truncate" title={item.nodeOrg}>
-                        {item.nodeOrg}
-                      </td>
-                      <td className="px-[12px] font-[500] text-[#262626] max-w-[160px] truncate" title={item.productName}>
-                        {item.productName}
-                      </td>
-                      <td className="px-[12px] text-right font-mono tabular-nums text-[#595959]">¥ {item.officialPrice.toFixed(2)}</td>
-                      <td className="px-[12px] text-right font-mono tabular-nums font-[600] text-[#262626]">¥ {item.actualAvgPrice.toFixed(2)}</td>
-                      <td className="px-[12px]">
-                        {item.monitorConclusion === '价格合规' && <span className="tag-success">价格合规</span>}
-                        {item.monitorConclusion === '异常高价' && <span className="tag-error">异常高价</span>}
-                        {item.monitorConclusion === '非理性低价' && <span className="tag-warning">非理性低价</span>}
-                        {item.monitorConclusion === '搭售捆绑嫌疑' && <span className="tag-error">搭售捆绑嫌疑</span>}
-                      </td>
-                      <td className="px-[12px] font-mono text-[#8C8C8C]">{item.disposalNoticeNo || '—'}</td>
-                      <td className="px-[12px]">
-                        <span className="tag-neutral">
-                          {item.disposalResult}
-                        </span>
-                      </td>
-                      <td className="px-[12px] text-center">
-                        <div className="flex items-center justify-center gap-[12px]">
-                          <button
-                            onClick={() => {
-                              setSelectedLog(item);
-                              setIsDetailOpen(true);
-                            }}
-                            className="btn-text"
-                          >
-                            详情
-                          </button>
-                          <button
-                            onClick={() => handleOpenNotice(item)}
-                            className="btn-text"
-                          >
-                            核查处置
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                  {filteredLogs.length === 0 && (
-                    <tr>
-                      <td colSpan={10} className="px-[12px] py-12 text-center text-[#8C8C8C]">
-                        暂无符合条件的定价合规监测记录
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table></TableScroll>
-            </div>
-
-            <Pagination
-              totalItems={filteredLogs.length}
-              currentPage={logPage}
-              pageSize={6}
-              onPageChange={setLogPage}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Modal: View Log Detail */}
-      <Modal
-        isOpen={isDetailOpen}
-        onClose={() => setIsDetailOpen(false)}
-        title={`定价监测核查明细 - ${selectedLog?.productName || ''}`}
-        maxWidth="lg"
-        footer={
-          <button onClick={() => setIsDetailOpen(false)} className="btn-secondary">
-            关闭
-          </button>
-        }
-      >
-        {selectedLog && (
-          <div className="space-y-4 text-[14px] leading-[22px]">
-            <div className="grid grid-cols-2 gap-3 bg-[#FAFAFB] p-4 rounded-[4px] border border-[#ECEEF2]">
-              <div>
-                <span className="text-[#8C8C8C]">经营机构：</span>
-                <span className="font-[600] text-[#262626]">{selectedLog.nodeOrg}</span>
-              </div>
-              <div>
-                <span className="text-[#8C8C8C]">所属省份：</span>
-                <span className="text-[#262626] font-[500]">{selectedLog.province}</span>
-              </div>
-              <div>
-                <span className="text-[#8C8C8C]">官方指导价：</span>
-                <span className="font-mono text-[#262626] font-[600]">¥ {selectedLog.officialPrice.toFixed(2)}</span>
-              </div>
-              <div>
-                <span className="text-[#8C8C8C]">实际执行均价：</span>
-                <span className="font-mono text-[#262626] font-[600]">¥ {selectedLog.actualAvgPrice.toFixed(2)}</span>
-              </div>
-              <div>
-                <span className="text-[#8C8C8C]">核查通知书编号：</span>
-                <span className="font-mono text-[#595959]">{selectedLog.disposalNoticeNo || '暂未下发'}</span>
-              </div>
-              <div>
-                <span className="text-[#8C8C8C]">处置状态：</span>
-                <span className="tag-neutral">{selectedLog.disposalResult}</span>
-              </div>
-            </div>
-
-            <div>
-              <div className="font-[600] text-[#262626] mb-1.5 flex items-center gap-2">
-                <span className="w-[3px] h-[14px] bg-[#4C63FF]"></span>
-                <span>监管核查分析意见</span>
-              </div>
-              <p className="p-3 bg-[#FAFAFB] rounded-[4px] border border-[#ECEEF2] text-[#262626] leading-[22px]">
-                经省际定价监测比对模型分析，该产品在当前计算周期内的价格严重背离公允水平。如未能在限期内提供合理合法的成本核算支撑材料，平台将依据反不正当竞争法与数据流通监管条例予以挂牌暂停与处罚。
-              </p>
-            </div>
-          </div>
-        )}
-      </Modal>
-
-      {/* Modal: Issue Notice / Disposal */}
-      <Modal
-        isOpen={isNoticeModalOpen}
-        onClose={() => setIsNoticeModalOpen(false)}
-        title={`定价核查与监管处置 - ${selectedLog?.productName || ''}`}
-        maxWidth="lg"
-        footer={
-          <>
-            <button onClick={() => setIsNoticeModalOpen(false)} className="btn-secondary">
-              取消
-            </button>
-            <button onClick={handleConfirmNotice} className="btn-primary">
-              下发核查处置令
-            </button>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          <div>
-            <label className="block text-[14px] text-[#595959] font-[500] mb-2">
-              选择监管处置动作 <span className="text-[#F05252]">*</span>
-            </label>
-            <select
-              value={noticeAction}
-              onChange={(e) => setNoticeAction(e.target.value as PriceComplianceLog['disposalResult'])}
-              className="input-control w-full cursor-pointer"
-            >
-              <option value="已下发核查通知">下发《价格异常核查通知书》（限期3日提供成本核算）</option>
-              <option value="已约谈整改">约谈主体主要负责人并责令纠偏定价</option>
-              <option value="已限期说明">已收到主体合规说明材料（继续跟踪复核）</option>
-              <option value="已下架商品">暂停该产品跨省交易资格并予以下架</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-[14px] text-[#595959] font-[500] mb-2">
-              核查督办意见及整改时限 <span className="text-[#F05252]">*</span>
-            </label>
-            <textarea
-              rows={3}
-              value={noticeReason}
-              onChange={(e) => setNoticeReason(e.target.value)}
-              placeholder="明确要求经营主体说明定价依据、研发成本摊销模型、同类市场比价证明..."
-              className="textarea-control w-full"
-            />
-          </div>
-        </div>
-      </Modal>
-    </div>
-  );
+ if(detail){
+  const s=detail.kind==='strategy'?data.strategies.find(x=>x.id===detail.id)!:findStrategy(data.cases.find(x=>x.id===detail.id)!);const c=detail.kind==='case'?data.cases.find(x=>x.id===detail.id)!:null;const p=c?findProduct(c):null;const history=s.products.flatMap(product=>product.history.map((h,i)=>({...h,product,key:`${product.id}-${i}`})));
+  return <div className="space-y-4"><div className="flex justify-between items-center gap-4">{bread}<button className="btn-secondary" onClick={()=>setDetail(null)}><ArrowLeft size={16}/>返回列表</button></div><div className="bg-white p-5 border border-[#ECEEF2] rounded"><h1 className="text-xl font-semibold">{c?`${detail.process?'评估与处置':'监测详情'} · ${p!.name}`:s.name}</h1><p className="text-[12px] text-[#8C8C8C] mt-1">{c?`${c.id} · ${c.status}`:`${s.id} · ${s.version}`}</p></div>
+  <div className="bg-white p-6 border border-[#ECEEF2] rounded space-y-7"><Section title="节点上报定价策略"><Fields><Value label="上报业务节点" value={s.node}/><Value label="供给主体" value={s.provider}/><Value label="策略名称" value={s.name}/><Value label="定价方式" value={s.method}/><Value label="上报周期" value={s.cycle}/><Value label="上报期次" value={s.period}/><Value label="上报时间" value={s.reported}/><Value label="定价依据说明" value={s.basis}/></Fields></Section>
+  {!c?<><Section title="关联数据产品及官方价格清单">{productTable(s)}<DetailPagination name="关联数据产品及官方价格清单" total={s.products.length} page={productPage} size={productSize} onPage={setProductPage} onSize={setProductSize}/></Section><Section title="历史调价记录"><Table heads={['数据产品','调整时间','调整前价格','调整后价格','调价原因']}>{history.slice((historyPage-1)*historySize,historyPage*historySize).map(h=><tr key={h.key}><td>{h.product.name}</td><td>{h.time}</td><td>{money(h.before)} {h.product.unit}</td><td>{money(h.after)} {h.product.unit}</td><td>{h.reason}</td></tr>)}</Table><DetailPagination name="历史调价记录" total={history.length} page={historyPage} size={historySize} onPage={setHistoryPage} onSize={setHistorySize}/></Section></>:<>
+  <Section title="产品价格监测及异常线索"><Fields><Value label="监测时间" value={c.time}/><Value label="触发环节" value={c.trigger}/><Value label="风险类型" value={<Badge text={c.risk}/>}/><Value label="变动前价格" value={money(c.before)}/><Value label="变动后价格" value={money(c.after)}/><Value label={p!.referenceKind||"市场参考价格"} value={`${money(p!.market)} ${p!.unit}`}/><Value label="数据领域" value={p!.domain}/><Value label="产品类型" value={p!.type}/><Value label="服务等级" value={p!.level}/><Value label="计费单位" value={p!.unit}/><Value label="价格波动阈值" value={`±${p!.threshold}%（演示参考）`}/><Value label="产品质量" value={p!.quality}/><Value label="服务内容" value={p!.service}/><Value label="异常线索说明" value={c.clue}/><Value label="当前限制措施" value={c.restriction||'无'}/></Fields><p className="text-[12px] text-[#8C8C8C]">监测线索仅用于启动核查，不直接作为垄断或违法行为认定依据。</p></Section>
+  <Section title="核查通知与节点材料"><Fields><Value label="核查通知文号" value={c.notice||'暂未下发'}/><Value label="材料提交期限" value={c.materialDeadline||'待核查通知确定'}/></Fields>{c.materialDeadline&&c.status==='待补充材料'&&c.materialDeadline<dateAfter(0)&&<p className="text-[14px] text-[#CF3D3D]">材料提交已逾期，请联系节点补充材料。</p>}{c.materials?<><Fields><Value label="材料接收时间" value={c.materials.time}/><Value label="单位成本" value={`${money(c.materials.cost)} ${p!.unit}`}/><Value label="定价依据" value={c.materials.basis}/><Value label="质量说明" value={c.materials.quality}/><Value label="服务说明" value={c.materials.service}/></Fields><div className="flex flex-wrap gap-4">{c.materials.files.map(f=><button className="btn-text" key={f.name} onClick={()=>downloadPricing(f.name,f.content)}><Download size={14}/>查看材料：{f.name}</button>)}</div></>:<p className="text-[14px] text-[#8C8C8C]">尚未收到供给主体经业务节点上报的补充材料。</p>}</Section>
+  {c.assessment&&<Section title="价格合理性评估结论"><Fields><Value label="评估结论" value={c.assessment.conclusion}/><Value label="同类市场价格" value={c.assessment.market}/><Value label="产品质量评估" value={c.assessment.quality}/><Value label="服务内容评估" value={c.assessment.service}/><Value label="运营成本评估" value={c.assessment.cost}/><Value label="综合评估意见" value={c.assessment.opinion}/></Fields></Section>}
+  {c.rectify&&<Section title="整改要求与节点反馈"><Fields><Value label="整改通知文号" value={c.rectify.notice||c.notice||'—'}/><Value label="整改期限" value={c.rectify.deadline}/><Value label="合理价格区间" value={`${money(c.rectify.min)}–${money(c.rectify.max)} ${p!.unit}`}/><Value label="整改要求" value={c.rectify.requirement}/><Value label="整改反馈" value={c.feedback?.description||'等待节点上报整改反馈'}/>{c.feedback&&<><Value label="整改后价格" value={`${money(c.feedback.price)} ${p!.unit}`}/><Value label="反馈时间" value={c.feedback.time}/></>}</Fields>{c.status!=='已闭环'&&c.rectify.deadline<dateAfter(0)&&<p className="text-[14px] text-[#CF3D3D]">整改期限已届满，未闭环记录需继续督办。</p>}{c.feedback?.files.map(f=><button className="btn-text" key={f.name} onClick={()=>downloadPricing(f.name,f.content)}><Download size={14}/>{f.name}</button>)}</Section>}
+  {detail.process&&c.status!=='已闭环'&&<Section title="评估与监管处置">
+    {c.status==='待核查'&&<><Fields><Label name="材料提交期限" required><input aria-label="材料提交期限" type="date" min={dateAfter(0)} className={control} value={deadline} onChange={e=>setDeadline(e.target.value)}/></Label></Fields><Label name="材料要求与核查意见" required><textarea aria-label="材料要求与核查意见" rows={3} className={area} value={opinion} onChange={e=>setOpinion(e.target.value)} placeholder="明确要求提交定价依据、成本构成及质量和服务证明材料"/></Label><div className="flex justify-end"><button className="btn-primary" onClick={()=>notify(c)}>下发核查通知</button></div></>}
+    {c.status==='待补充材料'&&<><p className="text-[14px] text-[#595959]">等待业务节点回传供给主体材料，接收后进入评估环节。</p><button className="btn-secondary" onClick={()=>receive(c)}>模拟接收节点补充材料</button></>}
+    {c.status==='待评估'&&<><Fields>{[['同类市场价格评估',marketOpinion,setMarketOpinion],['产品质量评估',qualityOpinion,setQualityOpinion],['服务内容评估',serviceOpinion,setServiceOpinion],['运营成本评估',costOpinion,setCostOpinion]].map(([name,value,set])=><Label key={name as string} name={name as string} required><textarea aria-label={name as string} rows={2} className={area} value={value as string} onChange={e=>(set as (v:string)=>void)(e.target.value)}/></Label>)}<Label name="评估结论" required><select aria-label="评估结论" className={control} value={conclusion} onChange={e=>setConclusion(e.target.value)}><option>定价合理</option><option>定价不合理</option></select></Label></Fields><Label name="综合意见及整改要求" required><textarea aria-label="综合意见及整改要求" rows={3} className={area} value={opinion} onChange={e=>setOpinion(e.target.value)} placeholder="结合同类价格、质量、服务和成本作出评估；对协同、捆绑等风险说明核查结果及整改要求"/></Label>{conclusion==='定价不合理'&&<Fields><Label name="合理价格下限" required><input aria-label="合理价格下限" className={control} type="number" min="0" step="0.01" value={min} onChange={e=>setMin(e.target.value)}/></Label><Label name="合理价格上限" required><input aria-label="合理价格上限" className={control} type="number" min="0" step="0.01" value={max} onChange={e=>setMax(e.target.value)}/></Label><Label name="整改期限" required><input aria-label="整改期限" className={control} type="date" min={dateAfter(0)} value={deadline} onChange={e=>setDeadline(e.target.value)}/></Label></Fields>}<div className="flex justify-end"><button className="btn-primary" onClick={()=>assess(c)}>{conclusion==='定价合理'?'确认评估并闭环':'下达整改通知'}</button></div></>}
+    {['待整改','持续督办'].includes(c.status)&&<><button className="btn-secondary" onClick={()=>receive(c,true)}>模拟接收节点整改反馈</button><Fields><Label name="升级处置措施" required><select aria-label="升级处置措施" className={control} value={sanction} onChange={e=>setSanction(e.target.value)}>{['约谈警示','限制新产品发布资格','暂停平台交易权限'].map(x=><option key={x}>{x}</option>)}</select></Label></Fields><label className="text-[14px] flex items-center gap-2"><input type="checkbox" checked={refused} onChange={e=>setRefused(e.target.checked)}/>已核实主体拒不整改（须在处置意见中填写依据）</label><Label name="升级处置意见" required><textarea aria-label="升级处置意见" className={area} rows={3} value={opinion} onChange={e=>setOpinion(e.target.value)}/></Label><div className="flex justify-end"><button className="btn-primary" onClick={()=>escalate(c)}>升级监管处置</button></div><p className="text-[12px] text-[#8C8C8C]">逾期未整改或拒不整改时方可升级处置；收到整改反馈后仍须验收。</p></>}
+    {c.status==='待验收'&&<><Label name="整改验收意见" required><textarea aria-label="整改验收意见" className={area} rows={3} value={opinion} onChange={e=>setOpinion(e.target.value)} placeholder="核验价格区间、定价依据及取消捆绑等整改要求是否落实"/></Label><div className="flex justify-end gap-3"><button className="btn-secondary" onClick={()=>accept(c,false)}>退回继续整改</button><button className="btn-primary" onClick={()=>accept(c,true)}>验收通过并闭环</button></div></>}
+  </Section>}
+  <Section title="处理记录"><div className="space-y-4">{c.events.map((e,i)=><div key={i} className="border-l-2 border-[#4C63FF] pl-3 text-[14px]"><p className="font-medium">{e.action}<span className="ml-3 text-[12px] text-[#8C8C8C]">{e.time}</span></p><p className="mt-1 whitespace-pre-wrap">{e.note}</p></div>)}</div></Section>
+  </>}
+  </div><p className="text-[12px] text-[#8C8C8C]">当前节点上报、通知下发及限制措施均为本地演示；正式运行需对接业务节点。</p></div>;
+ }
+ const filterProduct=(s:Strategy)=>products(s).length>0;
+ const filteredStrategies=data.strategies.filter(s=>(node==='全部节点'||s.node===node)&&[s.name,s.id,s.provider,...s.products.map(p=>p.name)].some(x=>x.includes(query))&&filterProduct(s)&&(risk==='全部风险'||data.cases.some(c=>c.strategyId===s.id&&c.risk===risk)));
+ const filteredCases=data.cases.filter(c=>{const s=findStrategy(c),p=findProduct(c);return(node==='全部节点'||s.node===node)&&[c.id,s.node,s.provider,p.name].some(x=>x.includes(query))&&(risk==='全部风险'||c.risk===risk)&&(status==='全部状态'||c.status===status);});
+ const grouped=new Map<string,{name:string;items:{p:Product;node:string}[]}>();
+ filteredStrategies.forEach(s=>products(s).filter(p=>!p.referenceKind).forEach(p=>{const key=[p.domain,p.type,p.level,p.unit,p.quality].join(' / ');const group=grouped.get(key)||{name:key,items:[]};group.items.push({p,node:s.node});grouped.set(key,group);}));
+ const select=(label:string,value:string,values:string[],set:(v:string)=>void)=><select aria-label={label} className={`${control} w-auto min-w-[150px] max-w-[260px]`} value={value} onChange={e=>{set(e.target.value);setPage(1)}}>{values.map(x=><option key={x}>{x}</option>)}</select>;
+ return <div className="space-y-4"><div className="content-card">{bread}<h1 className="text-[20px] font-semibold mt-1">定价机制合规监管</h1><div className="flex gap-8 border-b border-[#ECEEF2] mt-4" role="tablist">{[['collection','定价信息采集分析'],['monitor','定价合理性监测处置']].map(([key,name])=><button key={key} role="tab" aria-selected={tab===key} className={`h-11 text-[14px] border-b-2 ${tab===key?'text-[#4C63FF] border-[#4C63FF] font-semibold':'text-[#595959] border-transparent'}`} onClick={()=>{setTab(key as typeof tab);setPage(1);setQuery('');setNode('全部节点');setRisk('全部风险');}}>{name}</button>)}</div></div>
+ <div className="content-card space-y-4"><div className="flex flex-wrap gap-3"><input aria-label="定价信息检索" className={`${control} max-w-[320px]`} value={query} onChange={e=>{setQuery(e.target.value);setPage(1)}} placeholder={tab==='collection'?'检索策略名称、产品、供给主体':'检索日志编号、产品、节点或主体'}/>{select('上报业务节点',node,['全部节点',...new Set(data.strategies.map(s=>s.node))],setNode)}{select('风险类型',risk,['全部风险',...risks],setRisk)}{tab==='collection'?<>{select('数据领域',domain,['全部领域',...new Set(data.strategies.flatMap(s=>s.products.map(p=>p.domain)))],setDomain)}{select('产品类型',productType,['全部类型','API服务','数据报告'],setProductType)}{select('服务等级',level,['全部等级',...new Set(data.strategies.flatMap(s=>s.products.map(p=>p.level)))],setLevel)}</>:select('处置状态',status,['全部状态',...statuses],setStatus)}</div>
+ {tab==='collection'?<><Section title="业务节点上报定价策略"><Table heads={['策略编号','策略名称','策略版本','上报业务节点','供给主体','上报期次','上报周期','关联产品数','风险线索数','上报时间','操作']}>{filteredStrategies.slice((page-1)*6,page*6).map(s=><tr key={s.id}><td>{s.id}</td><td>{s.name}</td><td>{s.version}</td><td>{s.node}</td><td>{s.provider}</td><td>{s.period}</td><td>{s.cycle}</td><td>{s.products.length}</td><td>{data.cases.filter(c=>c.strategyId===s.id&&c.risk!=='正常'&&c.status!=='已闭环').length}</td><td>{s.reported}</td><td><button className="btn-text" onClick={()=>open('strategy',s.id)}>详情</button></td></tr>)}</Table>{!filteredStrategies.length&&<p className="text-[14px] text-center py-6 text-[#8C8C8C]">暂无匹配定价策略</p>}<Pagination totalItems={filteredStrategies.length} currentPage={page} pageSize={6} onPageChange={setPage}/></Section></>:<><Table heads={['监测编号','监测时间','业务节点','供给主体','数据产品','触发环节','变动前价格','变动后价格','计费单位','匹配定价策略','风险类型','处置状态','办理期限','操作']}>{filteredCases.slice((page-1)*6,page*6).map(c=>{const s=findStrategy(c),p=findProduct(c);const due=c.status==='待补充材料'?c.materialDeadline:['待整改','待验收','持续督办'].includes(c.status)?c.rectify?.deadline:undefined;return <tr key={c.id}><td>{c.id}</td><td>{c.time}</td><td>{s.node}</td><td>{s.provider}</td><td>{p.name}</td><td>{c.trigger}</td><td>{money(c.before)}</td><td>{money(c.after)}</td><td>{p.unit}</td><td>{s.name}</td><td><Badge text={c.risk}/></td><td><Badge text={c.status}/></td><td>{due?<p className={due<dateAfter(0)&&c.status!=='已闭环'?'text-[#CF3D3D]':''}>期限：{due}{due<dateAfter(0)?'（已逾期）':''}</p>:'—'}</td><td><div className="flex gap-3"><button className="btn-text" onClick={()=>open('case',c.id)}>详情</button>{c.status!=='已闭环'&&<button className="btn-text" onClick={()=>open('case',c.id,true)}>评估与处置</button>}</div></td></tr>;})}</Table>{!filteredCases.length&&<p className="text-[14px] text-center py-6 text-[#8C8C8C]">暂无匹配监测记录</p>}<Pagination totalItems={filteredCases.length} currentPage={page} pageSize={6} onPageChange={setPage}/></>}
+ </div>
+ {tab==='collection'&&<div className="content-card"><Section title="同类产品价格分析"><p className="text-[12px] text-[#8C8C8C]">按当前筛选结果，使用相同领域、类型、服务等级、质量口径与计费单位进行比较；为节点上报清单的等权统计，价格变化对比各产品上一期价格，不混合不同计费单位。质量或服务口径待核实的历史产品暂不纳入比较。</p><Table heads={['数据领域','产品类型','服务等级','计费单位','产品质量','覆盖节点数','产品数','当前价格区间','较上期均价变化','节点价格差异（均价）','重点关注产品']} >{[...grouped.entries()].map(([key,g])=>{const prices=g.items.map(x=>x.p.price),previous=g.items.reduce((sum,x)=>sum+x.p.previous,0),total=prices.reduce((sum,x)=>sum+x,0);const nodes=[...new Set(g.items.map(x=>x.node))];return <tr key={key}><td>{g.items[0].p.domain}</td><td>{g.items[0].p.type}</td><td>{g.items[0].p.level}</td><td>{g.items[0].p.unit}</td><td>{g.items[0].p.quality}</td><td>{nodes.length}个</td><td>{g.items.length}款</td><td>{money(Math.min(...prices))}–{money(Math.max(...prices))}</td><td>{previous?`${((total-previous)/previous*100).toFixed(1)}%`:'—'}</td><td>{nodes.map(n=><p key={n}>{n}：{money(g.items.filter(x=>x.node===n).reduce((sum,x)=>sum+x.p.price,0)/g.items.filter(x=>x.node===n).length)}</p>)}</td><td>{g.items.filter(x=>isFocused(x.p)).map(x=>x.p.name).join('、')||'无'}</td></tr>;})}</Table>{!grouped.size&&<p className="text-[14px] text-center py-6 text-[#8C8C8C]">暂无可对比产品</p>}</Section></div>}
+ <p className="text-[12px] text-[#8C8C8C]">节点定价信息和监测线索为本地演示数据。异常标记不等同于违法认定；实际价格判断需结合材料、质量、服务及成本综合评估。</p></div>;
 };

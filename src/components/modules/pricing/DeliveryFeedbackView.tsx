@@ -202,7 +202,7 @@ export const DeliveryFeedbackView: React.FC<Props> = ({
           {/* Table Container */}
           <div className="content-card">
             <div className="min-w-0">
-              <TableScroll columns={9}><table className="w-full text-left text-[14px] leading-[22px] text-[#262626]">
+              <TableScroll columns={10}><table className="w-full text-left text-[14px] leading-[22px] text-[#262626]">
                 <thead className="bg-[#FAFAFB] text-[#262626] font-[600] border-b border-[#ECEEF2]">
                   <tr className="h-[48px]">
                     <th className="px-[12px]">投诉工单号</th>
@@ -210,7 +210,7 @@ export const DeliveryFeedbackView: React.FC<Props> = ({
                     <th className="px-[12px]">被投诉对象</th>
                     <th className="px-[12px]">涉案数据产品</th>
                     <th className="px-[12px]">投诉问题类型</th>
-                    <th className="px-[12px]">合同与日志核验</th>
+                    <th className="px-[12px]">合同核验结果</th><th className="px-[12px]">日志核验状态</th>
                     <th className="px-[12px]">审核结论</th>
                     <th className="px-[12px]">监管转办状态</th>
                     <th className="px-[12px] text-center w-[160px]">操作</th>
@@ -237,10 +237,7 @@ export const DeliveryFeedbackView: React.FC<Props> = ({
                         )}
                       </td>
                       <td className="px-[12px]">
-                        <div className="text-[12px] leading-[18px]">
-                          <div className="text-[#262626]">{item.contractCheckResult}</div>
-                          <div className="text-[#8C8C8C]">{item.logVerifiedStatus}</div>
-                        </div>
+                        {item.contractCheckResult}</td><td className="px-[12px]">{item.logVerifiedStatus}
                       </td>
                       <td className="px-[12px]">
                         <span className="font-[500] text-[#262626]">{item.status}</span>
@@ -289,7 +286,7 @@ export const DeliveryFeedbackView: React.FC<Props> = ({
                   ))}
                   {filteredAuditItems.length === 0 && (
                     <tr>
-                      <td colSpan={9} className="px-[12px] py-12 text-center text-[#8C8C8C]">
+                      <td colSpan={10} className="px-[12px] py-12 text-center text-[#8C8C8C]">
                         暂无符合条件的交付反馈工单
                       </td>
                     </tr>
