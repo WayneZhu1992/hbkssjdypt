@@ -1,3 +1,4 @@
+import { SearchPanel, SearchField, useSearchFilters } from '../../common/SearchPanel';
 import { TableScroll } from '../../common/TableScroll';
 import React, { useState } from 'react';
 import {
@@ -147,6 +148,10 @@ export const DataPurposeReviewView: React.FC<Props> = ({
   const [disposalAction, setDisposalAction] = useState<PurposeReviewRecord['actionTaken']>('通知告警');
   const [disposalRemark, setDisposalRemark] = useState('');
 
+
+ const ruleFilters=useSearchFilters({ruleSearch,selectedNodeFilter});
+
+ const recordFilters=useSearchFilters({recordSearch,stageFilter,breachFilter});
   // Preview Modal for Third-Party Knowledge Base
   const [isThirdPartyPreviewOpen, setIsThirdPartyPreviewOpen] = useState(false);
   const [selectedKnowledgeBaseForPreview, setSelectedKnowledgeBaseForPreview] = useState(
@@ -374,10 +379,10 @@ export const DataPurposeReviewView: React.FC<Props> = ({
   // Filter Rules
   const filteredRules = rules.filter((r) => {
     const matchSearch =
-      r.policyName.toLowerCase().includes(ruleSearch.toLowerCase()) ||
-      r.ruleCode.toLowerCase().includes(ruleSearch.toLowerCase());
+      r.policyName.toLowerCase().includes(ruleFilters.applied.ruleSearch.toLowerCase()) ||
+      r.ruleCode.toLowerCase().includes(ruleFilters.applied.ruleSearch.toLowerCase());
     const matchNode =
-      selectedNodeFilter === '全部' || r.appliedNodes.includes(selectedNodeFilter);
+      ruleFilters.applied.selectedNodeFilter === '全部' || r.appliedNodes.includes(ruleFilters.applied.selectedNodeFilter);
     return matchSearch && matchNode;
   });
 
@@ -390,12 +395,12 @@ export const DataPurposeReviewView: React.FC<Props> = ({
   // Filter Records
   const filteredRecords = records.filter((rec) => {
     const matchSearch =
-      rec.id.toLowerCase().includes(recordSearch.toLowerCase()) ||
-      rec.applicantOrg.toLowerCase().includes(recordSearch.toLowerCase()) ||
-      rec.productName.toLowerCase().includes(recordSearch.toLowerCase()) ||
-      rec.matchedPolicyName.toLowerCase().includes(recordSearch.toLowerCase());
-    const matchStage = stageFilter === '全部' || rec.stage === stageFilter;
-    const matchBreach = breachFilter === '全部' || rec.breachLevel === breachFilter;
+      rec.id.toLowerCase().includes(recordFilters.applied.recordSearch.toLowerCase()) ||
+      rec.applicantOrg.toLowerCase().includes(recordFilters.applied.recordSearch.toLowerCase()) ||
+      rec.productName.toLowerCase().includes(recordFilters.applied.recordSearch.toLowerCase()) ||
+      rec.matchedPolicyName.toLowerCase().includes(recordFilters.applied.recordSearch.toLowerCase());
+    const matchStage = recordFilters.applied.stageFilter === '全部' || rec.stage === recordFilters.applied.stageFilter;
+    const matchBreach = recordFilters.applied.breachFilter === '全部' || rec.breachLevel === recordFilters.applied.breachFilter;
     return matchSearch && matchStage && matchBreach;
   });
 
@@ -413,23 +418,23 @@ export const DataPurposeReviewView: React.FC<Props> = ({
       <div className="space-y-4">
         {/* Breadcrumb & Navigation */}
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-[12px] text-[#8C8C8C]">
+          <div className="flex items-center gap-2 text-caption text-muted">
             <span>数据合规验证管理</span>
             <span>/</span>
             <span
-              className="hover:text-[#4C63FF] cursor-pointer"
+              className="hover:text-brand cursor-pointer"
               onClick={() => setViewMode('list')}
             >
               数据用途合规审查
             </span>
             <span>/</span>
-            <span className="text-[#262626] font-medium">
+            <span className="text-emphasis font-semibold">
               {viewMode === 'create' ? '新建用途审查策略' : '编辑用途审查策略'}
             </span>
           </div>
           <button
             onClick={() => setViewMode('list')}
-            className="ui-button flex items-center gap-1.5 px-3 py-1.5 text-[14px] text-[#595959] bg-white border border-[#D9DDE5] rounded hover:bg-[#F5F6F8] transition-colors"
+            className="ui-button flex items-center gap-1.5 px-3 py-1.5 text-body text-copy bg-white border border-outline rounded hover:bg-surface-muted transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             返回列表
@@ -437,18 +442,18 @@ export const DataPurposeReviewView: React.FC<Props> = ({
         </div>
 
         {/* Page Title Header */}
-        <div className="bg-white p-5 border border-[#ECEEF2] rounded">
+        <div className="content-card">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-xl font-semibold text-[#262626]">
+              <h1 className="text-page-title font-semibold text-emphasis">
                 {viewMode === 'create' ? '新建用途审查策略' : '编辑用途审查策略'}
               </h1>
-              <p className="text-[12px] text-[#8C8C8C] mt-1">
+              <p className="text-caption text-muted mt-1">
                 根据国家法律法规与跨省数据要素安全流通规范，配置业务节点在产品登记、订阅与交付全周期的用途约束与联动处置规则。
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[14px] text-[#595959]">当前启用状态：</span>
+              <span className="text-body text-copy">当前启用状态：</span>
               <button
                 type="button"
                 onClick={() =>
@@ -458,7 +463,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                   }))
                 }
                 className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                  formData.status === '启用' ? 'bg-[#4C63FF]' : 'bg-[#D9DDE5]'
+                  formData.status === '启用' ? 'bg-brand' : 'bg-outline'
                 }`}
               >
                 <span
@@ -468,8 +473,8 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                 />
               </button>
               <span
-                className={`text-[14px] font-medium ${
-                  formData.status === '启用' ? 'text-[#13BFA6]' : 'text-[#8C8C8C]'
+                className={`text-body font-semibold ${
+                  formData.status === '启用' ? 'text-status-success' : 'text-muted'
                 }`}
               >
                 {formData.status}
@@ -479,88 +484,88 @@ export const DataPurposeReviewView: React.FC<Props> = ({
         </div>
 
         {/* Form Container */}
-        <div className="bg-white p-6 border border-[#ECEEF2] rounded space-y-6">
+        <div className="bg-white p-6 border border-separator rounded space-y-6">
           {/* Section 1: 基本策略定义 */}
           <div>
-            <div className="flex items-center gap-2 pb-3 border-b border-[#ECEEF2] mb-5">
-              <div className="w-1 h-4 bg-[#4C63FF] rounded-sm" />
-              <h2 className="ui-section-title font-semibold text-[#262626]">基本策略定义</h2>
+            <div className="flex items-center gap-2 pb-3 border-b border-separator mb-5">
+              <div className="w-1 h-4 bg-brand rounded-sm" />
+              <h2 className="ui-section-title font-semibold text-emphasis">基本策略定义</h2>
             </div>
 
             <div className="space-y-4">
               {/* Field 1: 数据用途合规审查策略名称 */}
               <div>
-                <label className="block text-[14px] font-medium text-[#262626] mb-1.5">
-                  数据用途合规审查策略名称 <span className="text-[#F05252]">*</span>
+                <label className="block text-body font-semibold text-emphasis mb-1.5">
+                  数据用途合规审查策略名称 <span className="text-status-error">*</span>
                 </label>
                 <input
                   type="text"
                   value={formData.policyName}
                   onChange={(e) => setFormData({ ...formData, policyName: e.target.value })}
                   placeholder="例：普惠金融跨省首贷核验用途合规审查策略"
-                  className="ui-control w-full h-9 px-3 text-[14px] border border-[#D9DDE5] rounded focus:outline-none focus:border-[#4C63FF] transition-colors"
+                  className="ui-control w-full h-8 px-3 text-body border border-outline rounded focus:outline-none focus:border-brand transition-colors"
                 />
               </div>
 
               {/* Field 2: 应用的业务节点 */}
               <div>
-                <label className="block text-[14px] font-medium text-[#262626] mb-1.5">
-                  应用的业务节点 <span className="text-[#F05252]">*</span>
+                <label className="block text-body font-semibold text-emphasis mb-1.5">
+                  应用的业务节点 <span className="text-status-error">*</span>
                 </label>
 
                 {/* Multiselect Dropdown Container */}
                 <div className="relative w-full">
                   <div
                     onClick={() => setIsNodeDropdownOpen(!isNodeDropdownOpen)}
-                    className="w-full min-h-[36px] p-1.5 text-[14px] border border-[#D9DDE5] rounded bg-white flex flex-wrap items-center justify-between gap-1 cursor-pointer hover:border-[#4C63FF] transition-colors"
+                    className="w-full min-h-8 p-1.5 text-body border border-outline rounded bg-white flex flex-wrap items-center justify-between gap-1 cursor-pointer hover:border-brand transition-colors"
                   >
                     <div className="flex flex-wrap items-center gap-1.5 flex-1">
                       {formData.appliedNodes.length === 0 ? (
-                        <span className="text-[#BFBFBF] px-1.5">
+                        <span className="text-disabled px-1.5">
                           请下拉勾选该策略要应用到的业务节点...
                         </span>
                       ) : (
                         formData.appliedNodes.map((node) => (
                           <span
                             key={node}
-                            className="ui-status inline-flex items-center gap-1 bg-[#EEF3FF] text-[#4C63FF] text-[14px] px-2 py-0.5 rounded border border-[#4C63FF]/20"
+                            className="ui-status inline-flex items-center gap-1 bg-brand-subtle text-brand text-body px-2 py-0.5 rounded border border-brand/20"
                             onClick={(e) => {
                               e.stopPropagation();
                               toggleNodeSelection(node);
                             }}
                           >
-                            <Building2 className="w-3 h-3 text-[#4C63FF]" />
+                            <Building2 className="w-3 h-3 text-brand" />
                             {node}
-                            <X className="w-3 h-3 hover:text-[#3B50E0]" />
+                            <X className="w-3 h-3 hover:text-brand-active" />
                           </span>
                         ))
                       )}
                     </div>
                     <ChevronDown
-                      className={`w-4 h-4 text-[#8C8C8C] transition-transform ${
+                      className={`w-4 h-4 text-muted transition-transform ${
                         isNodeDropdownOpen ? 'rotate-180' : ''
                       }`}
                     />
                   </div>
 
                   {isNodeDropdownOpen && (
-                    <div className="absolute z-20 left-0 right-0 mt-1 bg-white border border-[#D9DDE5] rounded shadow-lg p-2 max-h-56 overflow-y-auto">
-                      <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-[#ECEEF2] px-1">
-                        <span className="text-[12px] text-[#8C8C8C]">可选业务节点清单</span>
-                        <div className="flex gap-2 text-[12px]">
+                    <div className="absolute z-20 left-0 right-0 mt-1 bg-white border border-outline rounded shadow-lg p-2 max-h-56 overflow-y-auto">
+                      <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-separator px-1">
+                        <span className="text-caption text-muted">可选业务节点清单</span>
+                        <div className="flex gap-2 text-caption">
                           <button
                             type="button"
                             onClick={() =>
                               setFormData({ ...formData, appliedNodes: [...AVAILABLE_BUSINESS_NODES] })
                             }
-                            className="text-[#4C63FF] hover:underline"
+                            className="text-brand hover:underline"
                           >
                             全选
                           </button>
                           <button
                             type="button"
                             onClick={() => setFormData({ ...formData, appliedNodes: [] })}
-                            className="text-[#8C8C8C] hover:underline"
+                            className="text-muted hover:underline"
                           >
                             清空
                           </button>
@@ -573,15 +578,15 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                             <label
                               key={node}
                               onClick={(e) => e.stopPropagation()}
-                              className="flex items-center gap-2 p-1.5 rounded hover:bg-[#F5F6F8] cursor-pointer text-[14px]"
+                              className="flex items-center gap-2 p-1.5 rounded hover:bg-surface-muted cursor-pointer text-body"
                             >
                               <input
                                 type="checkbox"
                                 checked={checked}
                                 onChange={() => toggleNodeSelection(node)}
-                                className="rounded text-[#4C63FF] focus:ring-[#4C63FF]"
+                                className="rounded text-brand focus:ring-brand"
                               />
-                              <span className={checked ? 'text-[#262626] font-medium' : 'text-[#595959]'}>
+                              <span className={checked ? 'text-emphasis font-semibold' : 'text-copy'}>
                                 {node}
                               </span>
                             </label>
@@ -595,11 +600,11 @@ export const DataPurposeReviewView: React.FC<Props> = ({
 
               {/* Field 3: 产品调用业务场景 - 仅单选就够了，不需要输入内容 */}
               <div>
-                <label className="block text-[14px] font-medium text-[#262626] mb-1.5">
-                  产品调用业务场景 <span className="text-[#F05252]">*</span>
+                <label className="block text-body font-semibold text-emphasis mb-1.5">
+                  产品调用业务场景 <span className="text-status-error">*</span>
                 </label>
                 <div className="flex items-center gap-8 py-2">
-                  <label className="flex items-center gap-2 text-[14px] text-[#262626] cursor-pointer">
+                  <label className="flex items-center gap-2 text-body text-emphasis cursor-pointer">
                     <input
                       type="radio"
                       name="scenarioType"
@@ -610,11 +615,11 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                           scenarioType: '单个场景使用'
                         })
                       }
-                      className="text-[#4C63FF] focus:ring-[#4C63FF]"
+                      className="text-brand focus:ring-brand"
                     />
-                    <span className="font-medium">单个场景使用</span>
+                    <span className="font-semibold">单个场景使用</span>
                   </label>
-                  <label className="flex items-center gap-2 text-[14px] text-[#262626] cursor-pointer">
+                  <label className="flex items-center gap-2 text-body text-emphasis cursor-pointer">
                     <input
                       type="radio"
                       name="scenarioType"
@@ -625,9 +630,9 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                           scenarioType: '多个场景使用'
                         })
                       }
-                      className="text-[#4C63FF] focus:ring-[#4C63FF]"
+                      className="text-brand focus:ring-brand"
                     />
-                    <span className="font-medium">多个场景使用</span>
+                    <span className="font-semibold">多个场景使用</span>
                   </label>
                 </div>
               </div>
@@ -636,33 +641,33 @@ export const DataPurposeReviewView: React.FC<Props> = ({
 
           {/* Section 2: 违规用途知识库 */}
           <div>
-            <div className="flex items-center gap-2 pb-3 border-b border-[#ECEEF2] mb-5">
-              <div className="w-1 h-4 bg-[#4C63FF] rounded-sm" />
-              <h2 className="ui-section-title font-semibold text-[#262626]">违规用途知识库</h2>
+            <div className="flex items-center gap-2 pb-3 border-b border-separator mb-5">
+              <div className="w-1 h-4 bg-brand rounded-sm" />
+              <h2 className="ui-section-title font-semibold text-emphasis">违规用途知识库</h2>
             </div>
 
             <div className="space-y-4">
               {/* 优化的特别说明提示语 */}
-              <div className="flex items-start gap-3 p-3.5 bg-[#EEF3FF] border border-[#4C63FF]/30 rounded">
-                <Info className="w-4 h-4 text-[#4C63FF] mt-0.5 shrink-0" />
-                <div className="text-[14px] text-[#262626] leading-relaxed">
-                  <span className="font-semibold text-[#4C63FF] mr-1">特别说明：</span>
+              <div className="flex items-start gap-3 p-3.5 bg-brand-subtle border border-brand/30 rounded">
+                <Info className="w-4 h-4 text-brand mt-0.5 shrink-0" />
+                <div className="text-body text-emphasis leading-relaxed">
+                  <span className="font-semibold text-brand mr-1">特别说明：</span>
                   {formData.noticeTip}
                 </div>
               </div>
 
               {/* 限制用途清单的3个选项卡片 */}
               <div className="space-y-3">
-                <div className="text-[14px] font-medium text-[#262626]">
+                <div className="text-body font-semibold text-emphasis">
                   限制用途知识库配置来源（支持按需组合使用）：
                 </div>
 
                 {/* 选项 1: 手动添加条款 */}
-                <div className="border border-[#D9DDE5] rounded p-4 bg-white hover:border-[#BFBFBF] transition-colors space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#ECEEF2]">
+                <div className="border border-outline rounded p-4 bg-white hover:border-disabled transition-colors space-y-3">
+                  <div className="flex items-center justify-between pb-2 border-b border-separator">
                     <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-[#4C63FF]" />
-                      <span className="text-[14px] font-semibold text-[#262626]">手动添加条款</span>
+                      <div className="w-2 h-2 rounded-full bg-brand" />
+                      <span className="text-body font-semibold text-emphasis">手动添加条款</span>
                     </div>
                   </div>
 
@@ -670,14 +675,14 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                     {formData.catalogList.map((item) => (
                       <span
                         key={item}
-                        className="inline-flex items-center gap-1.5 bg-[#FAFAFB] text-[#262626] text-[14px] px-2.5 py-1 rounded border border-[#D9DDE5] shadow-xs"
+                        className="inline-flex items-center gap-1.5 bg-surface-subtle text-emphasis text-body px-2.5 py-1 rounded border border-outline shadow-xs"
                       >
-                        <Ban className="w-3.5 h-3.5 text-[#F05252] shrink-0" />
+                        <Ban className="w-3.5 h-3.5 text-status-error shrink-0" />
                         <span>{item}</span>
                         <button
                           type="button"
                           onClick={() => handleRemoveNegative(item)}
-                          className="text-[#8C8C8C] hover:text-[#F05252] ml-1 p-0.5"
+                          className="text-muted hover:text-status-error ml-1 p-0.5"
                           title="移除此项"
                         >
                           <X className="w-3 h-3" />
@@ -700,12 +705,12 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                         }
                       }}
                       placeholder="输入要新增的禁止/限制用途条款（例：严禁将涉税信息向非申报授信合作方扩散）..."
-                      className="ui-control flex-1 h-8 px-3 text-[14px] bg-white border border-[#D9DDE5] rounded focus:outline-none focus:border-[#4C63FF]"
+                      className="ui-control flex-1 h-8 px-3 text-body bg-white border border-outline rounded focus:outline-none focus:border-brand"
                     />
                     <button
                       type="button"
                       onClick={handleAddCustomNegative}
-                      className="ui-button px-3.5 h-8 text-[14px] bg-[#EEF3FF] text-[#4C63FF] border border-[#4C63FF]/40 rounded hover:bg-[#EEF3FF]/80 transition-colors font-medium flex items-center gap-1"
+                      className="ui-button px-3.5 h-8 text-body bg-brand-subtle text-brand border border-brand/40 rounded hover:bg-brand-subtle/80 transition-colors font-semibold flex items-center gap-1"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       添加条款
@@ -714,16 +719,16 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                 </div>
 
                 {/* 选项 2: 调用第三方专业机构数据 */}
-                <div className="border border-[#D9DDE5] rounded p-4 bg-white hover:border-[#BFBFBF] transition-colors space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#ECEEF2]">
+                <div className="border border-outline rounded p-4 bg-white hover:border-disabled transition-colors space-y-3">
+                  <div className="flex items-center justify-between pb-2 border-b border-separator">
                     <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-[#13BFA6]" />
-                      <span className="text-[14px] font-semibold text-[#262626]">
+                      <div className="w-2 h-2 rounded-full bg-status-success" />
+                      <span className="text-body font-semibold text-emphasis">
                         调用第三方专业机构数据
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[14px] text-[#595959]">调用联动开关：</span>
+                      <span className="text-body text-copy">调用联动开关：</span>
                       <button
                         type="button"
                         onClick={() =>
@@ -733,7 +738,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                           })
                         }
                         className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                          formData.useThirdPartyData ? 'bg-[#4C63FF]' : 'bg-[#D9DDE5]'
+                          formData.useThirdPartyData ? 'bg-brand' : 'bg-outline'
                         }`}
                       >
                         <span
@@ -745,17 +750,17 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FAFAFB] p-3 rounded border border-[#ECEEF2]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 bg-surface-subtle p-3 rounded border border-separator">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <Database className="w-4 h-4 text-[#13BFA6]" />
-                        <span className="text-[14px] font-medium text-[#262626]">
+                        <Database className="w-4 h-4 text-status-success" />
+                        <span className="text-body font-semibold text-emphasis">
                           {formData.useThirdPartyData
                             ? formData.thirdPartySource
                             : '未开启第三方专业知识库调用'}
                         </span>
                         {formData.useThirdPartyData && (
-                          <span className="text-[12px] bg-[#13BFA6]/10 text-[#13BFA6] px-1.5 py-0.2 rounded border border-[#13BFA6]/20">
+                          <span className="text-caption bg-success-subtle text-status-success px-1.5 py-0.2 rounded border border-success-outline">
                             已接入·实时同步
                           </span>
                         )}
@@ -765,7 +770,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => setIsThirdPartyPreviewOpen(true)}
-                      className="ui-button px-3 py-1.5 text-[14px] text-[#4C63FF] bg-white border border-[#4C63FF] rounded hover:bg-[#EEF3FF] transition-colors flex items-center gap-1.5 font-medium shrink-0 shadow-xs"
+                      className="ui-button px-3 py-1.5 text-body text-brand bg-white border border-brand rounded hover:bg-brand-subtle transition-colors flex items-center gap-1.5 font-semibold shrink-0 shadow-xs"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       调用第三方专业知识库 / 访问预览
@@ -774,17 +779,17 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                 </div>
 
                 {/* 选项 3: 上传规则文件 */}
-                <div className="border border-[#D9DDE5] rounded p-4 bg-white hover:border-[#BFBFBF] transition-colors space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#ECEEF2]">
+                <div className="border border-outline rounded p-4 bg-white hover:border-disabled transition-colors space-y-3">
+                  <div className="flex items-center justify-between pb-2 border-b border-separator">
                     <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-[#FAAD14]" />
-                      <span className="text-[14px] font-semibold text-[#262626]">上传规则文件</span>
+                      <div className="w-2 h-2 rounded-full bg-status-warning" />
+                      <span className="text-body font-semibold text-emphasis">上传规则文件</span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between p-3 bg-[#FAFAFB] border border-[#ECEEF2] rounded">
+                  <div className="flex items-center justify-between p-3 bg-surface-subtle border border-separator rounded">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded bg-[#EEF3FF] flex items-center justify-center text-[#4C63FF]">
+                      <div className="w-9 h-9 rounded bg-brand-subtle flex items-center justify-center text-brand">
                         {formData.uploadedFileName?.endsWith('.xlsx') ? (
                           <FileSpreadsheet className="w-5 h-5" />
                         ) : (
@@ -792,15 +797,15 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                         )}
                       </div>
                       <div>
-                        <div className="text-[14px] font-medium text-[#262626] flex items-center gap-2">
+                        <div className="text-body font-semibold text-emphasis flex items-center gap-2">
                           <span>{formData.uploadedFileName || '未上传规则文件'}</span>
                           {formData.uploadedFileName && (
-                            <span className="text-[12px] text-[#13BFA6] bg-[#13BFA6]/10 px-1.5 py-0.2 rounded">
+                            <span className="text-caption text-status-success bg-success-subtle px-1.5 py-0.2 rounded">
                               解析就绪
                             </span>
                           )}
                         </div>
-                        <div className="text-[12px] text-[#8C8C8C] mt-0.5">
+                        <div className="text-caption text-muted mt-0.5">
                           {formData.uploadedFileName
                             ? `文件大小: ${formData.uploadedFileSize || '2.1 MB'}`
                             : '请点击右侧按钮选择本地文件上传'}
@@ -809,7 +814,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <label className="ui-button cursor-pointer px-3 py-1.5 text-[14px] text-white bg-[#4C63FF] hover:bg-[#667AFF] rounded transition-colors flex items-center gap-1.5 font-medium shadow-xs">
+                      <label className="ui-button cursor-pointer px-3 py-1.5 text-body text-white bg-brand hover:bg-brand-hover rounded transition-colors flex items-center gap-1.5 font-semibold shadow-xs">
                         <Upload className="w-3.5 h-3.5" />
                         <span>{formData.uploadedFileName ? '重新上传规则文件' : '点击上传本地知识库文件'}</span>
                         <input
@@ -840,7 +845,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                             });
                             showToast('已移除上传的规则文件', 'info');
                           }}
-                          className="p-1.5 text-[#8C8C8C] hover:text-[#F05252] border border-[#D9DDE5] rounded bg-white"
+                          className="p-1.5 text-muted hover:text-status-error border border-outline rounded bg-white"
                           title="移除文件"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -855,9 +860,9 @@ export const DataPurposeReviewView: React.FC<Props> = ({
 
           {/* Section 3: 产品违规用途约束范围 */}
           <div>
-            <div className="flex items-center gap-2 pb-3 border-b border-[#ECEEF2] mb-5">
-              <div className="w-1 h-4 bg-[#4C63FF] rounded-sm" />
-              <h2 className="ui-section-title font-semibold text-[#262626]">产品违规用途约束范围</h2>
+            <div className="flex items-center gap-2 pb-3 border-b border-separator mb-5">
+              <div className="w-1 h-4 bg-brand rounded-sm" />
+              <h2 className="ui-section-title font-semibold text-emphasis">产品违规用途约束范围</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
@@ -869,17 +874,17 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                     onClick={() => toggleScope(scope)}
                     className={`p-3.5 border rounded cursor-pointer transition-all flex items-center gap-3 ${
                       active
-                        ? 'border-[#4C63FF] bg-[#EEF3FF]/40'
-                        : 'border-[#D9DDE5] bg-white hover:border-[#BFBFBF]'
+                        ? 'border-brand bg-brand-subtle/40'
+                        : 'border-outline bg-white hover:border-disabled'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={active}
                       onChange={() => {}}
-                      className="rounded text-[#4C63FF] focus:ring-[#4C63FF]"
+                      className="rounded text-brand focus:ring-brand"
                     />
-                    <div className="text-[14px] font-semibold text-[#262626]">
+                    <div className="text-body font-semibold text-emphasis">
                       {scope}
                     </div>
                   </div>
@@ -890,30 +895,30 @@ export const DataPurposeReviewView: React.FC<Props> = ({
 
           {/* Section 4: 用途违约等级配置 */}
           <div>
-            <div className="flex items-center gap-2 pb-3 border-b border-[#ECEEF2] mb-5">
-              <div className="w-1 h-4 bg-[#4C63FF] rounded-sm" />
-              <h2 className="ui-section-title font-semibold text-[#262626]">用途违约等级配置</h2>
+            <div className="flex items-center gap-2 pb-3 border-b border-separator mb-5">
+              <div className="w-1 h-4 bg-brand rounded-sm" />
+              <h2 className="ui-section-title font-semibold text-emphasis">用途违约等级配置</h2>
             </div>
 
-            <div className="border border-[#D9DDE5] rounded min-w-0">
-              <TableScroll columns={3}><table className="w-full text-left text-[14px]">
-                <thead className="bg-[#FAFAFB] border-b border-[#D9DDE5] text-[#262626] font-medium">
+            <div className="border border-outline rounded min-w-0">
+              <TableScroll columns={3}><table className="w-full text-left text-body">
+                <thead className="bg-surface-subtle border-b border-outline text-emphasis font-semibold">
                   <tr>
                     <th className="py-2.5 px-4 w-1/4">违约严重等级</th>
                     <th className="py-2.5 px-4 w-2/5">典型行为认定标准</th>
                     <th className="py-2.5 px-4 w-1/3">触发联动处置动作</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ECEEF2]">
+                <tbody className="divide-y divide-separator">
                   {/* 初级违约 */}
-                  <tr className="hover:bg-[#F5F6F8]/60">
+                  <tr className="hover:bg-surface-muted/60">
                     <td className="py-3 px-4">
-                      <span className="ui-status inline-flex items-center gap-1 px-2 py-0.5 rounded text-[14px] font-medium bg-[#FAAD14]/10 text-[#FAAD14] border border-[#FAAD14]/20">
+                      <span className="ui-status inline-flex items-center gap-1 px-2 py-0.5 rounded text-body font-semibold bg-warning-subtle text-status-warning border border-warning-outline">
                         <AlertTriangle className="w-3 h-3" />
                         初级违约
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-[#595959]">
+                    <td className="py-3 px-4 text-copy">
                       轻微超出使用范围且未造成实际安全或合规外溢风险
                     </td>
                     <td className="py-3 px-4">
@@ -925,7 +930,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                             lowAction: e.target.value as PurposeLowAction
                           })
                         }
-                        className="ui-control w-full h-8 px-2.5 text-[14px] border border-[#D9DDE5] rounded bg-white focus:outline-none focus:border-[#4C63FF]"
+                        className="ui-control w-full h-8 px-2.5 text-body border border-outline rounded bg-white focus:outline-none focus:border-brand"
                       >
                         <option value="通知告警">通知告警</option>
                         <option value="暂停合约">暂停合约</option>
@@ -934,14 +939,14 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                   </tr>
 
                   {/* 中级违约 */}
-                  <tr className="hover:bg-[#F5F6F8]/60">
+                  <tr className="hover:bg-surface-muted/60">
                     <td className="py-3 px-4">
-                      <span className="ui-status inline-flex items-center gap-1 px-2 py-0.5 rounded text-[14px] font-medium bg-[#FA8C16]/10 text-[#FA8C16] border border-[#FA8C16]/20">
+                      <span className="ui-status inline-flex items-center gap-1 px-2 py-0.5 rounded text-body font-semibold bg-warning-subtle text-status-warning border border-warning-outline">
                         <ShieldAlert className="w-3 h-3" />
                         中级违约
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-[#595959]">
+                    <td className="py-3 px-4 text-copy">
                       明显用于未声明的商业用途，或向未经报备的第三方系统提供接口衍生服务
                     </td>
                     <td className="py-3 px-4">
@@ -953,7 +958,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                             mediumAction: e.target.value as PurposeMediumAction
                           })
                         }
-                        className="ui-control w-full h-8 px-2.5 text-[14px] border border-[#D9DDE5] rounded bg-white focus:outline-none focus:border-[#4C63FF]"
+                        className="ui-control w-full h-8 px-2.5 text-body border border-outline rounded bg-white focus:outline-none focus:border-brand"
                       >
                         <option value="暂停数据交付">暂停数据交付</option>
                         <option value="禁止再次订阅产品">禁止再次订阅产品</option>
@@ -962,14 +967,14 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                   </tr>
 
                   {/* 严重违约 */}
-                  <tr className="hover:bg-[#F5F6F8]/60">
+                  <tr className="hover:bg-surface-muted/60">
                     <td className="py-3 px-4">
-                      <span className="ui-status inline-flex items-center gap-1 px-2 py-0.5 rounded text-[14px] font-medium bg-[#F05252]/10 text-[#F05252] border border-[#F05252]/20">
+                      <span className="ui-status inline-flex items-center gap-1 px-2 py-0.5 rounded text-body font-semibold bg-error-subtle text-status-error border border-error-outline">
                         <Ban className="w-3 h-3" />
                         严重违约
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-[#595959]">
+                    <td className="py-3 px-4 text-copy">
                       恶意倒卖数据、用于违法犯罪活动、非法跨境传输或窃取核心敏感信息
                     </td>
                     <td className="py-3 px-4">
@@ -981,7 +986,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                             highAction: e.target.value as PurposeHighAction
                           })
                         }
-                        className="ui-control w-full h-8 px-2.5 text-[14px] border border-[#D9DDE5] rounded bg-white focus:outline-none focus:border-[#4C63FF] font-medium text-[#F05252]"
+                        className="ui-control w-full h-8 px-2.5 text-body border border-outline rounded bg-white focus:outline-none focus:border-brand font-semibold text-status-error"
                       >
                         <option value="冻结主体账号">冻结主体账号</option>
                         <option value="下架主体产品数据">下架主体产品数据</option>
@@ -995,12 +1000,12 @@ export const DataPurposeReviewView: React.FC<Props> = ({
 
           {/* Section 5: 备注说明 */}
           <div>
-            <div className="flex items-center gap-2 pb-3 border-b border-[#ECEEF2] mb-5">
-              <div className="w-1 h-4 bg-[#4C63FF] rounded-sm" />
-              <h2 className="ui-section-title font-semibold text-[#262626]">备注说明</h2>
+            <div className="flex items-center gap-2 pb-3 border-b border-separator mb-5">
+              <div className="w-1 h-4 bg-brand rounded-sm" />
+              <h2 className="ui-section-title font-semibold text-emphasis">备注说明</h2>
             </div>
             <div>
-              <label className="block text-[14px] font-medium text-[#262626] mb-1.5">
+              <label className="block text-body font-semibold text-emphasis mb-1.5">
                 备注说明
               </label>
               <textarea
@@ -1008,24 +1013,24 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                 value={formData.remark}
                 onChange={(e) => setFormData({ ...formData, remark: e.target.value })}
                 placeholder="请输入该审查策略的立法监管依据、特定行业准入细则或处置备注意见..."
-                className="w-full p-2.5 text-[14px] border border-[#D9DDE5] rounded focus:outline-none focus:border-[#4C63FF] transition-colors resize-none"
+                className="w-full p-2.5 text-body border border-outline rounded focus:outline-none focus:border-brand transition-colors resize-none"
               />
             </div>
           </div>
 
           {/* Action Bar - 底部按钮为：取消并返回、保存草稿、确定发布 */}
-          <div className="pt-4 border-t border-[#ECEEF2] flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-separator flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={() => setViewMode('list')}
-              className="ui-button px-4 py-2 text-[14px] font-medium text-[#595959] bg-white border border-[#D9DDE5] rounded hover:bg-[#F5F6F8] transition-colors"
+              className="ui-button px-4 py-2 text-body font-semibold text-copy bg-white border border-outline rounded hover:bg-surface-muted transition-colors"
             >
               取消并返回
             </button>
             <button
               type="button"
               onClick={() => handleSavePolicy('停用')}
-              className="ui-button px-4 py-2 text-[14px] font-medium text-[#4C63FF] bg-[#EEF3FF] border border-[#4C63FF]/30 rounded hover:bg-[#EEF3FF]/80 transition-colors flex items-center gap-1.5"
+              className="ui-button px-4 py-2 text-body font-semibold text-brand bg-brand-subtle border border-brand/30 rounded hover:bg-brand-subtle/80 transition-colors flex items-center gap-1.5"
             >
               <Save className="w-3.5 h-3.5" />
               保存草稿
@@ -1033,7 +1038,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => handleSavePolicy('启用')}
-              className="ui-button px-5 py-2 text-[14px] font-medium text-white bg-[#4C63FF] rounded hover:bg-[#667AFF] active:bg-[#3B50E0] transition-colors shadow-xs flex items-center gap-1.5"
+              className="ui-button px-5 py-2 text-body font-semibold text-white bg-brand rounded hover:bg-brand-hover active:bg-brand-active transition-colors shadow-xs flex items-center gap-1.5"
             >
               <Send className="w-3.5 h-3.5" />
               确定发布
@@ -1049,15 +1054,15 @@ export const DataPurposeReviewView: React.FC<Props> = ({
             title="第三方专业机构合规知识库调用与访问预览"
             maxWidth="3xl"
           >
-            <div className="space-y-4 text-[14px]">
-              <div className="p-3 bg-[#EEF3FF] border border-[#4C63FF]/30 rounded flex items-center justify-between">
+            <div className="space-y-4 text-body">
+              <div className="p-3 bg-brand-subtle border border-brand/30 rounded flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#4C63FF]" />
-                  <span className="text-[#262626]">
+                  <ShieldCheck className="w-4 h-4 text-brand" />
+                  <span className="text-emphasis">
                     国家直属及部委智库实时数据合规特征字典已保持加密专线通信
                   </span>
                 </div>
-                <span className="text-[#4C63FF] font-medium">全网状态：正常连通 (RTT &lt; 20ms)</span>
+                <span className="text-brand font-semibold">全网状态：正常连通 (RTT &lt; 20ms)</span>
               </div>
 
               {/* Repositories Tabs */}
@@ -1069,56 +1074,56 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                     onClick={() => setSelectedKnowledgeBaseForPreview(kb)}
                     className={`p-3 text-left rounded border transition-all ${
                       selectedKnowledgeBaseForPreview.id === kb.id
-                        ? 'border-[#4C63FF] bg-[#EEF3FF]/50 shadow-xs'
-                        : 'border-[#D9DDE5] bg-white hover:border-[#BFBFBF]'
+                        ? 'border-brand bg-brand-subtle/50 shadow-xs'
+                        : 'border-outline bg-white hover:border-disabled'
                     }`}
                   >
-                    <div className="font-semibold text-[#262626] line-clamp-1">{kb.name}</div>
-                    <div className="text-[12px] text-[#8C8C8C] mt-1">{kb.institution}</div>
-                    <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#ECEEF2] text-[12px]">
-                      <span className="text-[#4C63FF] font-medium">{kb.itemCount}</span>
-                      <span className="text-[#13BFA6]">{kb.status}</span>
+                    <div className="font-semibold text-emphasis line-clamp-1">{kb.name}</div>
+                    <div className="text-caption text-muted mt-1">{kb.institution}</div>
+                    <div className="flex items-center justify-between mt-2 pt-2 border-t border-separator text-caption">
+                      <span className="text-brand font-semibold">{kb.itemCount}</span>
+                      <span className="text-status-success">{kb.status}</span>
                     </div>
                   </button>
                 ))}
               </div>
 
               {/* Selected Repo Details */}
-              <div className="p-4 bg-[#FAFAFB] border border-[#ECEEF2] rounded space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-[#ECEEF2]">
+              <div className="p-4 bg-surface-subtle border border-separator rounded space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-separator">
                   <div>
-                    <h3 className="font-semibold ui-section-title text-[#262626]">
+                    <h3 className="font-semibold ui-section-title text-emphasis">
                       {selectedKnowledgeBaseForPreview.name}
                     </h3>
-                    <div className="text-[12px] text-[#8C8C8C] mt-0.5">
+                    <div className="text-caption text-muted mt-0.5">
                       发布机构：{selectedKnowledgeBaseForPreview.institution} | 版本：
                       {selectedKnowledgeBaseForPreview.version} | 同步时间：
                       {selectedKnowledgeBaseForPreview.syncTime}
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 bg-[#13BFA6]/10 text-[#13BFA6] rounded border border-[#13BFA6]/20 font-medium text-[12px]">
+                  <span className="px-2 py-0.5 bg-success-subtle text-status-success rounded border border-success-outline font-semibold text-caption">
                     已获跨省授权调用
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-[#8C8C8C] block font-medium mb-1">智库范围说明：</span>
-                  <p className="text-[#595959] leading-relaxed">
+                  <span className="text-muted block font-semibold mb-1">智库范围说明：</span>
+                  <p className="text-copy leading-relaxed">
                     {selectedKnowledgeBaseForPreview.summary}
                   </p>
                 </div>
 
                 <div>
-                  <span className="text-[#8C8C8C] block font-medium mb-1.5">
+                  <span className="text-muted block font-semibold mb-1.5">
                     核心禁止/限制条款与探针匹配字典示例：
                   </span>
                   <div className="space-y-1.5">
                     {selectedKnowledgeBaseForPreview.sampleRules.map((rule, idx) => (
                       <div
                         key={idx}
-                        className="p-2 bg-white rounded border border-[#ECEEF2] text-[#262626] flex items-start gap-2"
+                        className="p-2 bg-white rounded border border-separator text-emphasis flex items-start gap-2"
                       >
-                        <Ban className="w-3.5 h-3.5 text-[#F05252] mt-0.5 shrink-0" />
+                        <Ban className="w-3.5 h-3.5 text-status-error mt-0.5 shrink-0" />
                         <span className="leading-relaxed">{rule}</span>
                       </div>
                     ))}
@@ -1126,8 +1131,8 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-[#ECEEF2]">
-                <span className="text-[12px] text-[#8C8C8C]">
+              <div className="flex items-center justify-between pt-3 border-t border-separator">
+                <span className="text-caption text-muted">
                   在策略中开启后，系统将在“产品订阅”与“产品交付”环节自动执行规则字典实时比对
                 </span>
                 <button
@@ -1144,7 +1149,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                       'success'
                     );
                   }}
-                  className="ui-button px-4 py-1.5 text-[14px] text-white bg-[#4C63FF] rounded hover:bg-[#667AFF]"
+                  className="ui-button px-4 py-1.5 text-body text-white bg-brand rounded hover:bg-brand-hover"
                 >
                   确认为策略联动源
                 </button>
@@ -1164,29 +1169,29 @@ export const DataPurposeReviewView: React.FC<Props> = ({
       <div className="space-y-4">
         {/* Breadcrumb & Navigation */}
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-[12px] text-[#8C8C8C]">
+          <div className="flex items-center gap-2 text-caption text-muted">
             <span>数据合规验证管理</span>
             <span>/</span>
             <span
-              className="hover:text-[#4C63FF] cursor-pointer"
+              className="hover:text-brand cursor-pointer"
               onClick={() => setViewMode('list')}
             >
               数据用途合规审查
             </span>
             <span>/</span>
-            <span className="text-[#262626] font-medium">策略详情</span>
+            <span className="text-emphasis font-semibold">策略详情</span>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => handleOpenEditPage(selectedRule)}
-              className="ui-button flex items-center gap-1.5 px-3 py-1.5 text-[14px] text-white bg-[#4C63FF] rounded hover:bg-[#667AFF] transition-colors shadow-xs"
+              className="ui-button flex items-center gap-1.5 px-3 py-1.5 text-body text-white bg-brand rounded hover:bg-brand-hover transition-colors shadow-xs"
             >
               <Edit2 className="w-3.5 h-3.5" />
               编辑此策略
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className="ui-button flex items-center gap-1.5 px-3 py-1.5 text-[14px] text-[#595959] bg-white border border-[#D9DDE5] rounded hover:bg-[#F5F6F8] transition-colors"
+              className="ui-button flex items-center gap-1.5 px-3 py-1.5 text-body text-copy bg-white border border-outline rounded hover:bg-surface-muted transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               返回列表
@@ -1195,27 +1200,27 @@ export const DataPurposeReviewView: React.FC<Props> = ({
         </div>
 
         {/* Detail Header Banner */}
-        <div className="bg-white p-5 border border-[#ECEEF2] rounded">
+        <div className="content-card">
           <div className="flex items-start justify-between">
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-xl font-semibold text-[#262626]">
+                <h1 className="text-page-title font-semibold text-emphasis">
                   {selectedRule.policyName}
                 </h1>
-                <span className="text-[14px] px-2 py-0.5 bg-[#F5F6F8] text-[#595959] border border-[#D9DDE5] rounded font-mono">
+                <span className="text-body px-2 py-0.5 bg-surface-muted text-copy border border-outline rounded font-mono">
                   {selectedRule.ruleCode}
                 </span>
                 <span
-                  className={`text-[14px] px-2 py-0.5 rounded font-medium ${
+                  className={`text-body px-2 py-0.5 rounded font-semibold ${
                     selectedRule.status === '启用'
-                      ? 'bg-[#13BFA6]/10 text-[#13BFA6] border border-[#13BFA6]/20'
-                      : 'bg-[#8C8C8C]/10 text-[#8C8C8C] border border-[#8C8C8C]/20'
+                      ? 'bg-success-subtle text-status-success border border-success-outline'
+                      : 'bg-muted/10 text-muted border border-muted/20'
                   }`}
                 >
                   {selectedRule.status}
                 </span>
               </div>
-              <div className="flex items-center gap-4 text-[14px] text-[#8C8C8C] mt-2">
+              <div className="flex items-center gap-4 text-body text-muted mt-2">
                 <span>更新时间：{selectedRule.updateTime}</span>
                 <span>操作人：{selectedRule.operator}</span>
               </div>
@@ -1224,31 +1229,31 @@ export const DataPurposeReviewView: React.FC<Props> = ({
         </div>
 
         {/* Detail Content Sections */}
-        <div className="bg-white p-6 border border-[#ECEEF2] rounded space-y-6">
+        <div className="bg-white p-6 border border-separator rounded space-y-6">
           {/* 基本与节点 */}
           <div>
-            <div className="flex items-center gap-2 pb-2.5 border-b border-[#ECEEF2] mb-3">
-              <div className="w-1 h-3.5 bg-[#4C63FF] rounded-sm" />
-              <h2 className="ui-section-title font-semibold text-[#262626]">应用业务节点与调用场景</h2>
+            <div className="flex items-center gap-2 pb-2.5 border-b border-separator mb-3">
+              <div className="w-1 h-3.5 bg-brand rounded-sm" />
+              <h2 className="ui-section-title font-semibold text-emphasis">应用业务节点与调用场景</h2>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[14px]">
-              <div className="p-3 bg-[#FAFAFB] border border-[#ECEEF2] rounded">
-                <span className="text-[#8C8C8C] block mb-1.5 font-medium">应用生效的业务节点：</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-body">
+              <div className="p-3 bg-surface-subtle border border-separator rounded">
+                <span className="text-muted block mb-1.5 font-semibold">应用生效的业务节点：</span>
                 <div className="flex flex-wrap gap-1.5">
                   {selectedRule.appliedNodes.map((node) => (
                     <span
                       key={node}
-                      className="ui-status inline-flex items-center gap-1 bg-white text-[#262626] px-2 py-0.5 rounded border border-[#D9DDE5]"
+                      className="ui-status inline-flex items-center gap-1 bg-white text-emphasis px-2 py-0.5 rounded border border-outline"
                     >
-                      <Building2 className="w-3 h-3 text-[#4C63FF]" />
+                      <Building2 className="w-3 h-3 text-brand" />
                       {node}
                     </span>
                   ))}
                 </div>
               </div>
-              <div className="p-3 bg-[#FAFAFB] border border-[#ECEEF2] rounded">
-                <span className="text-[#8C8C8C] block mb-1.5 font-medium">产品调用业务场景模式：</span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#EEF3FF] text-[#4C63FF] rounded border border-[#4C63FF]/20 font-medium">
+              <div className="p-3 bg-surface-subtle border border-separator rounded">
+                <span className="text-muted block mb-1.5 font-semibold">产品调用业务场景模式：</span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-brand-subtle text-brand rounded border border-brand/20 font-semibold">
                   {selectedRule.scenarioType}
                 </span>
               </div>
@@ -1257,25 +1262,25 @@ export const DataPurposeReviewView: React.FC<Props> = ({
 
           {/* 违规用途知识库 */}
           <div>
-            <div className="flex items-center gap-2 pb-2.5 border-b border-[#ECEEF2] mb-3">
-              <div className="w-1 h-3.5 bg-[#4C63FF] rounded-sm" />
-              <h2 className="ui-section-title font-semibold text-[#262626]">违规用途知识库（3项配置）</h2>
+            <div className="flex items-center gap-2 pb-2.5 border-b border-separator mb-3">
+              <div className="w-1 h-3.5 bg-brand rounded-sm" />
+              <h2 className="ui-section-title font-semibold text-emphasis">违规用途知识库（3项配置）</h2>
             </div>
 
             <div className="space-y-3">
-              <div className="p-3 bg-[#EEF3FF] border border-[#4C63FF]/30 rounded text-[14px] text-[#262626] leading-relaxed">
+              <div className="p-3 bg-brand-subtle border border-brand/30 rounded text-body text-emphasis leading-relaxed">
                 {selectedRule.negativeKnowledgeBase.noticeTip}
               </div>
 
               {/* 手动条款 */}
-              <div className="p-3 bg-[#FAFAFB] border border-[#ECEEF2] rounded text-[14px] space-y-2">
-                <span className="text-[#8C8C8C] font-medium block">
+              <div className="p-3 bg-surface-subtle border border-separator rounded text-body space-y-2">
+                <span className="text-muted font-semibold block">
                   1. 自定义手动添加条款（{selectedRule.negativeKnowledgeBase.catalogList.length} 条）：
                 </span>
                 <div className="space-y-1.5">
                   {selectedRule.negativeKnowledgeBase.catalogList.map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-2 text-[#262626]">
-                      <Ban className="w-3.5 h-3.5 text-[#F05252] shrink-0" />
+                    <div key={idx} className="flex items-center gap-2 text-emphasis">
+                      <Ban className="w-3.5 h-3.5 text-status-error shrink-0" />
                       <span>{item}</span>
                     </div>
                   ))}
@@ -1283,33 +1288,33 @@ export const DataPurposeReviewView: React.FC<Props> = ({
               </div>
 
               {/* 第三方与文件 */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[14px]">
-                <div className="p-3 bg-[#FAFAFB] border border-[#ECEEF2] rounded flex items-center justify-between">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-body">
+                <div className="p-3 bg-surface-subtle border border-separator rounded flex items-center justify-between">
                   <div>
-                    <span className="text-[#8C8C8C] block">2. 第三方专业机构数据调用：</span>
-                    <span className="text-[#262626] font-medium mt-0.5 block">
+                    <span className="text-muted block">2. 第三方专业机构数据调用：</span>
+                    <span className="text-emphasis font-semibold mt-0.5 block">
                       {selectedRule.negativeKnowledgeBase.thirdPartySource || '未指定机构源'}
                     </span>
                   </div>
                   <span
-                    className={`font-medium ${
+                    className={`font-semibold ${
                       selectedRule.negativeKnowledgeBase.useThirdPartyData
-                        ? 'text-[#13BFA6]'
-                        : 'text-[#8C8C8C]'
+                        ? 'text-status-success'
+                        : 'text-muted'
                     }`}
                   >
                     {selectedRule.negativeKnowledgeBase.useThirdPartyData ? '已接入' : '未开启'}
                   </span>
                 </div>
-                <div className="p-3 bg-[#FAFAFB] border border-[#ECEEF2] rounded flex items-center justify-between">
+                <div className="p-3 bg-surface-subtle border border-separator rounded flex items-center justify-between">
                   <div>
-                    <span className="text-[#8C8C8C] block">3. 本地上传规则文件：</span>
-                    <span className="text-[#4C63FF] font-medium flex items-center gap-1 mt-0.5">
+                    <span className="text-muted block">3. 本地上传规则文件：</span>
+                    <span className="text-brand font-semibold flex items-center gap-1 mt-0.5">
                       <FileText className="w-3.5 h-3.5" />
                       {selectedRule.negativeKnowledgeBase.uploadedFile || '无附件'}
                     </span>
                   </div>
-                  <span className="text-[#13BFA6] font-medium">
+                  <span className="text-status-success font-semibold">
                     {selectedRule.negativeKnowledgeBase.uploadedFile ? '已纳管' : '未上传'}
                   </span>
                 </div>
@@ -1319,12 +1324,12 @@ export const DataPurposeReviewView: React.FC<Props> = ({
 
           {/* 约束范围与违约处置联动 */}
           <div>
-            <div className="flex items-center gap-2 pb-2.5 border-b border-[#ECEEF2] mb-3">
-              <div className="w-1 h-3.5 bg-[#4C63FF] rounded-sm" />
-              <h2 className="ui-section-title font-semibold text-[#262626]">约束范围与违约处置联动</h2>
+            <div className="flex items-center gap-2 pb-2.5 border-b border-separator mb-3">
+              <div className="w-1 h-3.5 bg-brand rounded-sm" />
+              <h2 className="ui-section-title font-semibold text-emphasis">约束范围与违约处置联动</h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4 text-[14px]">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4 text-body">
               {(['产品登记', '产品订阅', '产品交付'] as PurposeConstraintScope[]).map((scope) => {
                 const included = selectedRule.constraintScope.includes(scope);
                 return (
@@ -1332,8 +1337,8 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                     key={scope}
                     className={`p-3 rounded border text-center ${
                       included
-                        ? 'bg-[#EEF3FF] border-[#4C63FF] text-[#4C63FF] font-semibold'
-                        : 'bg-[#F5F6F8] border-[#D9DDE5] text-[#8C8C8C]'
+                        ? 'bg-brand-subtle border-brand text-brand font-semibold'
+                        : 'bg-surface-muted border-outline text-muted'
                     }`}
                   >
                     {scope} {included ? '（已覆盖约束）' : '（未勾选）'}
@@ -1342,34 +1347,34 @@ export const DataPurposeReviewView: React.FC<Props> = ({
               })}
             </div>
 
-            <div className="border border-[#D9DDE5] rounded min-w-0 text-[14px]">
+            <div className="border border-outline rounded min-w-0 text-body">
               <TableScroll columns={3}><table className="w-full text-left">
-                <thead className="bg-[#FAFAFB] border-b border-[#D9DDE5] text-[#262626] font-medium">
+                <thead className="bg-surface-subtle border-b border-outline text-emphasis font-semibold">
                   <tr>
                     <th className="py-2.5 px-4 w-1/4">违约等级</th>
                     <th className="py-2.5 px-4 w-1/2">认定说明</th>
                     <th className="py-2.5 px-4 w-1/4">自动化触发动作</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ECEEF2]">
+                <tbody className="divide-y divide-separator">
                   <tr>
-                    <td className="py-2.5 px-4 font-medium text-[#FAAD14]">初级违约</td>
-                    <td className="py-2.5 px-4 text-[#595959]">轻微超出使用范围且未造成风险</td>
-                    <td className="py-2.5 px-4 font-medium text-[#262626]">
+                    <td className="py-2.5 px-4 font-semibold text-status-warning">初级违约</td>
+                    <td className="py-2.5 px-4 text-copy">轻微超出使用范围且未造成风险</td>
+                    <td className="py-2.5 px-4 font-semibold text-emphasis">
                       {selectedRule.breachLevels.lowAction}
                     </td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 px-4 font-medium text-[#FA8C16]">中级违约</td>
-                    <td className="py-2.5 px-4 text-[#595959]">明显用于未声明的商业用途</td>
-                    <td className="py-2.5 px-4 font-medium text-[#262626]">
+                    <td className="py-2.5 px-4 font-semibold text-status-warning">中级违约</td>
+                    <td className="py-2.5 px-4 text-copy">明显用于未声明的商业用途</td>
+                    <td className="py-2.5 px-4 font-semibold text-emphasis">
                       {selectedRule.breachLevels.mediumAction}
                     </td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 px-4 font-medium text-[#F05252]">严重违约</td>
-                    <td className="py-2.5 px-4 text-[#595959]">恶意倒卖数据、用于违法犯罪活动</td>
-                    <td className="py-2.5 px-4 font-medium text-[#F05252]">
+                    <td className="py-2.5 px-4 font-semibold text-status-error">严重违约</td>
+                    <td className="py-2.5 px-4 text-copy">恶意倒卖数据、用于违法犯罪活动</td>
+                    <td className="py-2.5 px-4 font-semibold text-status-error">
                       {selectedRule.breachLevels.highAction}
                     </td>
                   </tr>
@@ -1381,11 +1386,11 @@ export const DataPurposeReviewView: React.FC<Props> = ({
           {/* 备注 */}
           {selectedRule.remark && (
             <div>
-              <div className="flex items-center gap-2 pb-2.5 border-b border-[#ECEEF2] mb-3">
-                <div className="w-1 h-3.5 bg-[#4C63FF] rounded-sm" />
-                <h2 className="ui-section-title font-semibold text-[#262626]">备注说明</h2>
+              <div className="flex items-center gap-2 pb-2.5 border-b border-separator mb-3">
+                <div className="w-1 h-3.5 bg-brand rounded-sm" />
+                <h2 className="ui-section-title font-semibold text-emphasis">备注说明</h2>
               </div>
-              <p className="text-[14px] text-[#595959] bg-[#FAFAFB] p-3 border border-[#ECEEF2] rounded leading-relaxed">
+              <p className="text-body text-copy bg-surface-subtle p-3 border border-separator rounded leading-relaxed">
                 {selectedRule.remark}
               </p>
             </div>
@@ -1400,68 +1405,60 @@ export const DataPurposeReviewView: React.FC<Props> = ({
   // ==========================================
   return (
     <div className="space-y-4">
+      <div className="content-card ui-page-heading">
       {/* Page Header (No button here; button belongs strictly to the Tab 1 configuration card) */}
       <div>
-        <h1 className="text-xl font-semibold text-[#262626]">数据用途合规审查</h1>
-        <p className="text-[12px] text-[#8C8C8C] mt-1">
+        <h1 className="text-page-title font-semibold text-emphasis">数据用途合规审查</h1>
+        <p className="text-caption text-muted mt-1">
           针对跨省数据调用的产品登记、产品订阅与产品交付环节，依据国家合规知识库与负面清单实施用途审查及分级违约处置
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-[#ECEEF2] bg-white px-4 rounded-t">
+      <div className="ui-tabs" role="tablist">
         <button
+          role="tab" aria-selected={activeTab === 'rules'}
           onClick={() => setActiveTab('rules')}
-          className={`ui-tab py-3 px-4 text-[14px] font-medium border-b-2 transition-colors flex items-center ${
+          className={`ui-tab py-3 px-4 text-body font-semibold border-b-2 transition-colors flex items-center ${
             activeTab === 'rules'
-              ? 'border-[#4C63FF] text-[#4C63FF]'
-              : 'border-transparent text-[#595959] hover:text-[#262626]'
+              ? 'border-brand text-brand'
+              : 'border-transparent text-copy hover:text-emphasis'
           }`}
         >
           数据用途合规审查配置
         </button>
         <button
+          role="tab" aria-selected={activeTab === 'records'}
           onClick={() => setActiveTab('records')}
-          className={`ui-tab py-3 px-4 text-[14px] font-medium border-b-2 transition-colors flex items-center ${
+          className={`ui-tab py-3 px-4 text-body font-semibold border-b-2 transition-colors flex items-center ${
             activeTab === 'records'
-              ? 'border-[#4C63FF] text-[#4C63FF]'
-              : 'border-transparent text-[#595959] hover:text-[#262626]'
+              ? 'border-brand text-brand'
+              : 'border-transparent text-copy hover:text-emphasis'
           }`}
         >
           数据用途合规审查日志
         </button>
       </div>
 
+      </div>
       {/* TAB 1: 数据用途合规审查配置 */}
       {activeTab === 'rules' && (
-        <div className="bg-white p-4 border border-[#ECEEF2] rounded-b shadow-xs space-y-4">
-          {/* Filters Bar with the "新建用途审查策略" button inside the module! */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#8C8C8C] absolute left-2.5 top-1/2 -translate-y-1/2" />
-                <input
+        <div className="ui-list-layout"><div className="content-card ui-filter-card"><SearchPanel label="列表筛选" onSearch={()=>{ruleFilters.search();setRulePage(1);}} onReset={()=>{setRuleSearch('');setSelectedNodeFilter('全部');ruleFilters.reset();setRulePage(1);}} ><SearchField label="策略检索"><input
                   type="text"
                   value={ruleSearch}
                   onChange={(e) => {
                     setRuleSearch(e.target.value);
-                    setRulePage(1);
+
                   }}
                   placeholder="搜索策略编号、策略名称..."
-                  className="ui-control pl-8 pr-3 h-8 text-[14px] border border-[#D9DDE5] rounded w-64 focus:outline-none focus:border-[#4C63FF]"
-                />
-              </div>
-
-              <div className="flex items-center gap-1 text-[14px] text-[#595959]">
-                <Filter className="w-3.5 h-3.5 text-[#8C8C8C]" />
-                <span>业务节点：</span>
-                <select
+                  className="ui-control pl-8 pr-3 h-8 text-body border border-outline rounded w-64 focus:outline-none focus:border-brand"
+                /></SearchField><SearchField label="业务节点"><select
                   value={selectedNodeFilter}
                   onChange={(e) => {
                     setSelectedNodeFilter(e.target.value);
-                    setRulePage(1);
+
                   }}
-                  className="ui-control h-8 px-2 text-[14px] border border-[#D9DDE5] rounded bg-white focus:outline-none focus:border-[#4C63FF]"
+                  className="ui-control h-8 px-2 text-body border border-outline rounded bg-white focus:outline-none focus:border-brand"
                 >
                   <option value="全部">全部业务节点</option>
                   {AVAILABLE_BUSINESS_NODES.map((n) => (
@@ -1469,18 +1466,19 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                       {n}
                     </option>
                   ))}
-                </select>
-              </div>
-            </div>
+                </select></SearchField></SearchPanel></div><div className="content-card ui-list-card space-y-4">
+          {/* Filters Bar with the "新建用途审查策略" button inside the module! */}
+          <div className="ui-list-toolbar">
+
 
             {/* Right side: Count & Action Button */}
-            <div className="flex items-center gap-3">
-              <div className="text-[14px] text-[#8C8C8C]">
-                共检索到 <span className="text-[#4C63FF] font-medium">{filteredRules.length}</span> 条审查策略
+            <div className="ui-toolbar-group">
+              <div className="text-body text-muted">
+                共检索到 <span className="text-brand font-semibold">{filteredRules.length}</span> 条审查策略
               </div>
               <button
                 onClick={handleOpenCreatePage}
-                className="ui-button flex items-center gap-1.5 px-3.5 py-1.5 text-[14px] text-white bg-[#4C63FF] rounded hover:bg-[#667AFF] active:bg-[#3B50E0] transition-colors shadow-xs"
+                className="ui-button flex items-center gap-1.5 px-3.5 py-1.5 text-body text-white bg-brand rounded hover:bg-brand-hover active:bg-brand-active transition-colors shadow-xs"
               >
                 <Plus className="w-3.5 h-3.5" />
                 新建用途审查策略
@@ -1492,9 +1490,9 @@ export const DataPurposeReviewView: React.FC<Props> = ({
               策略编号、审查策略名称、应用业务节点、违规用途知识库、状态、操作人、更新时间、操作
               (Removed: 调用业务场景、约束范围、违约处置联动)
           */}
-          <div className="border border-[#D9DDE5] rounded min-w-0">
-            <TableScroll columns={8}><table className="w-full min-w-[1100px] text-left text-[14px]">
-              <thead className="bg-[#FAFAFB] border-b border-[#D9DDE5] text-[#262626] font-medium">
+          <div className="border border-outline rounded min-w-0">
+            <TableScroll columns={8}><table className="w-full min-w-[1100px] text-left text-body">
+              <thead className="bg-surface-subtle border-b border-outline text-emphasis font-semibold">
                 <tr>
                   <th className="py-2.5 px-3">策略编号</th>
                   <th className="py-2.5 px-3">审查策略名称</th>
@@ -1506,24 +1504,24 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                   <th className="py-2.5 px-3 text-right">操作</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ECEEF2]">
+              <tbody className="divide-y divide-separator">
                 {paginatedRules.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-8 text-center text-[14px] text-[#8C8C8C]">
+                    <td colSpan={8} className="py-8 text-center text-body text-muted">
                       暂无匹配的数据用途审查策略
                     </td>
                   </tr>
                 ) : (
                   paginatedRules.map((rule) => (
-                    <tr key={rule.id} className="hover:bg-[#F5F6F8]/60 transition-colors">
-                      <td className="py-2.5 px-3 whitespace-nowrap font-mono text-[#595959]">{rule.ruleCode}</td>
-                      <td className="py-2.5 px-3 font-medium text-[#262626] max-w-[200px] truncate" title={rule.policyName}>
+                    <tr key={rule.id} className="hover:bg-surface-muted/60 transition-colors">
+                      <td className="py-2.5 px-3 whitespace-nowrap font-mono text-copy">{rule.ruleCode}</td>
+                      <td className="py-2.5 px-3 font-semibold text-emphasis max-w-[200px] truncate" title={rule.policyName}>
                         {rule.policyName}
                       </td>
-                      <td className="py-2.5 px-3 text-[#262626] max-w-[200px]" title={rule.appliedNodes.join('、')}>
+                      <td className="py-2.5 px-3 text-emphasis max-w-[200px]" title={rule.appliedNodes.join('、')}>
                         <span className="line-clamp-2">{rule.appliedNodes.join('、')}</span>
                       </td>
-                      <td className="py-2.5 px-3 text-[#262626] text-[14px] max-w-[240px]">
+                      <td className="py-2.5 px-3 text-emphasis text-body max-w-[240px]">
                         <div className="line-clamp-2">
                           {[
                             rule.negativeKnowledgeBase.catalogList.length > 0 ? `负面清单(${rule.negativeKnowledgeBase.catalogList.length}条)` : '',
@@ -1540,38 +1538,38 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                             onUpdateRule(rule.id, { status: newStatus });
                             showToast(`策略【${rule.policyName}】状态已变更为：${newStatus}`, 'success');
                           }}
-                          className={`ui-status inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-medium border cursor-pointer transition-colors ${
+                          className={`ui-status inline-flex items-center gap-1 px-2 py-0.5 rounded text-caption font-semibold border cursor-pointer transition-colors ${
                             rule.status === '启用'
-                              ? 'bg-[#13BFA6]/10 text-[#13BFA6] border-[#13BFA6]/30 hover:bg-[#13BFA6]/20'
-                              : 'bg-[#8C8C8C]/10 text-[#8C8C8C] border-[#8C8C8C]/30 hover:bg-[#8C8C8C]/20'
+                              ? 'bg-success-subtle text-status-success border-success-outline hover:bg-status-success/20'
+                              : 'bg-muted/10 text-muted border-muted/30 hover:bg-muted/20'
                           }`}
                         >
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${
-                              rule.status === '启用' ? 'bg-[#13BFA6]' : 'bg-[#8C8C8C]'
+                              rule.status === '启用' ? 'bg-status-success' : 'bg-muted'
                             }`}
                           />
                           {rule.status}
                         </button>
                       </td>
-                      <td className="py-2.5 px-3 text-[#595959] text-[14px] truncate max-w-[120px]" title={rule.operator}>
+                      <td className="py-2.5 px-3 text-copy text-body truncate max-w-[120px]" title={rule.operator}>
                         {rule.operator}
                       </td>
-                      <td className="py-2.5 px-3 whitespace-nowrap font-mono text-[14px] text-[#8C8C8C]">
+                      <td className="py-2.5 px-3 whitespace-nowrap font-mono text-body text-muted">
                         {rule.updateTime.split(' ')[0]}
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => handleOpenDetailPage(rule)}
-                            className="ui-text-action text-[#4C63FF] hover:underline flex items-center gap-0.5 text-[14px]"
+                            className="ui-text-action text-brand hover:underline flex items-center gap-0.5 text-body"
                           >
                             <Eye className="w-3 h-3" />
                             详情
                           </button>
                           <button
                             onClick={() => handleOpenEditPage(rule)}
-                            className="ui-text-action text-[#595959] hover:text-[#4C63FF] flex items-center gap-0.5 text-[14px]"
+                            className="ui-text-action text-copy hover:text-brand flex items-center gap-0.5 text-body"
                           >
                             <Edit2 className="w-3 h-3" />
                             编辑
@@ -1583,7 +1581,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                                 showToast('策略已移除', 'info');
                               }
                             }}
-                            className="ui-text-action text-[#F05252] hover:underline flex items-center gap-0.5 text-[14px]"
+                            className="ui-text-action text-status-error hover:underline flex items-center gap-0.5 text-body"
                           >
                             <Trash2 className="w-3 h-3" />
                             删除
@@ -1603,74 +1601,59 @@ export const DataPurposeReviewView: React.FC<Props> = ({
             pageSize={rulePageSize}
             onPageChange={setRulePage}
           />
-        </div>
+        </div></div>
       )}
 
       {/* TAB 2: 数据用途合规审查日志 */}
       {activeTab === 'records' && (
-        <div className="bg-white p-4 border border-[#ECEEF2] rounded-b shadow-xs space-y-4">
-          {/* Filters Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#8C8C8C] absolute left-2.5 top-1/2 -translate-y-1/2" />
-                <input
+        <div className="ui-list-layout"><div className="content-card ui-filter-card"><SearchPanel label="列表筛选" onSearch={()=>{recordFilters.search();setRecordPage(1);}} onReset={()=>{setRecordSearch('');setStageFilter('全部');setBreachFilter('全部');recordFilters.reset();setRecordPage(1);}} ><SearchField label="日志检索"><input
                   type="text"
                   value={recordSearch}
                   onChange={(e) => {
                     setRecordSearch(e.target.value);
-                    setRecordPage(1);
+
                   }}
                   placeholder="搜索流水号、申请主体、数据产品、关联策略..."
-                  className="ui-control pl-8 pr-3 h-8 text-[14px] border border-[#D9DDE5] rounded w-72 focus:outline-none focus:border-[#4C63FF]"
-                />
-              </div>
-
-              <div className="flex items-center gap-1 text-[14px] text-[#595959]">
-                <span>审查环节：</span>
-                <select
+                  className="ui-control pl-8 pr-3 h-8 text-body border border-outline rounded w-72 focus:outline-none focus:border-brand"
+                /></SearchField><SearchField label="调用环节"><select
                   value={stageFilter}
                   onChange={(e) => {
                     setStageFilter(e.target.value);
-                    setRecordPage(1);
+
                   }}
-                  className="ui-control h-8 px-2 text-[14px] border border-[#D9DDE5] rounded bg-white focus:outline-none focus:border-[#4C63FF]"
+                  className="ui-control h-8 px-2 text-body border border-outline rounded bg-white focus:outline-none focus:border-brand"
                 >
                   <option value="全部">全部环节</option>
                   <option value="产品登记">产品登记</option>
                   <option value="产品订阅">产品订阅</option>
                   <option value="产品交付">产品交付</option>
-                </select>
-              </div>
-
-              <div className="flex items-center gap-1 text-[14px] text-[#595959]">
-                <span>违约等级：</span>
-                <select
+                </select></SearchField><SearchField label="违约等级"><select
                   value={breachFilter}
                   onChange={(e) => {
                     setBreachFilter(e.target.value);
-                    setRecordPage(1);
+
                   }}
-                  className="ui-control h-8 px-2 text-[14px] border border-[#D9DDE5] rounded bg-white focus:outline-none focus:border-[#4C63FF]"
+                  className="ui-control h-8 px-2 text-body border border-outline rounded bg-white focus:outline-none focus:border-brand"
                 >
                   <option value="全部">全部等级</option>
                   <option value="合规通过">合规通过</option>
                   <option value="初级违约">初级违约</option>
                   <option value="中级违约">中级违约</option>
                   <option value="严重违约">严重违约</option>
-                </select>
-              </div>
-            </div>
+                </select></SearchField></SearchPanel></div><div className="content-card ui-list-card space-y-4">
+          {/* Filters Bar */}
+          <div className="ui-list-toolbar">
 
-            <div className="text-[14px] text-[#8C8C8C]">
-              共检索到 <span className="text-[#4C63FF] font-medium">{filteredRecords.length}</span> 条审查日志
+
+            <div className="text-body text-muted">
+              共检索到 <span className="text-brand font-semibold">{filteredRecords.length}</span> 条审查日志
             </div>
           </div>
 
           {/* Records Table */}
-          <div className="border border-[#D9DDE5] rounded min-w-0">
-            <TableScroll columns={10}><table className="w-full min-w-[1100px] text-left text-[14px]">
-              <thead className="bg-[#FAFAFB] border-b border-[#D9DDE5] text-[#262626] font-medium">
+          <div className="border border-outline rounded min-w-0">
+            <TableScroll columns={10}><table className="w-full min-w-[1100px] text-left text-body">
+              <thead className="bg-surface-subtle border-b border-outline text-emphasis font-semibold">
                 <tr>
                   <th className="py-2.5 px-3">流水号</th>
                   <th className="py-2.5 px-3">审查时间</th>
@@ -1684,60 +1667,60 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                   <th className="py-2.5 px-3 text-right">操作</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ECEEF2]">
+              <tbody className="divide-y divide-separator">
                 {paginatedRecords.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="py-8 text-center text-[14px] text-[#8C8C8C]">
+                    <td colSpan={10} className="py-8 text-center text-body text-muted">
                       暂无匹配的数据用途审查日志
                     </td>
                   </tr>
                 ) : (
                   paginatedRecords.map((rec) => (
-                    <tr key={rec.id} className="hover:bg-[#F5F6F8]/60 transition-colors">
-                      <td className="py-2.5 px-3 whitespace-nowrap font-mono text-[#595959]">{rec.id}</td>
-                      <td className="py-2.5 px-3 whitespace-nowrap font-mono text-[14px] text-[#8C8C8C]">
+                    <tr key={rec.id} className="hover:bg-surface-muted/60 transition-colors">
+                      <td className="py-2.5 px-3 whitespace-nowrap font-mono text-copy">{rec.id}</td>
+                      <td className="py-2.5 px-3 whitespace-nowrap font-mono text-body text-muted">
                         {rec.reviewTime}
                       </td>
-                      <td className="py-2.5 px-3 font-medium text-[#262626] max-w-[160px] truncate" title={rec.matchedPolicyName}>
+                      <td className="py-2.5 px-3 font-semibold text-emphasis max-w-[160px] truncate" title={rec.matchedPolicyName}>
                         {rec.matchedPolicyName}
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className="px-1.5 py-0.5 bg-[#EEF3FF] text-[#4C63FF] rounded border border-[#4C63FF]/20 text-[12px]">
+                        <span className="px-1.5 py-0.5 bg-brand-subtle text-brand rounded border border-brand/20 text-caption">
                           {rec.stage}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-[#262626] max-w-[140px] truncate" title={rec.applicantOrg}>
+                      <td className="py-2.5 px-3 text-emphasis max-w-[140px] truncate" title={rec.applicantOrg}>
                         {rec.applicantOrg}
                       </td>
-                      <td className="py-2.5 px-3 text-[#595959] max-w-[140px] truncate" title={rec.productName}>
+                      <td className="py-2.5 px-3 text-copy max-w-[140px] truncate" title={rec.productName}>
                         {rec.productName}
                       </td>
                       <td className="py-2.5 px-3">
                         <span
-                          className={`ui-status inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[12px] font-medium border ${
+                          className={`ui-status inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-caption font-semibold border ${
                             rec.breachLevel === '合规通过'
-                              ? 'bg-[#13BFA6]/10 text-[#13BFA6] border-[#13BFA6]/20'
+                              ? 'bg-success-subtle text-status-success border-success-outline'
                               : rec.breachLevel === '初级违约'
-                              ? 'bg-[#FAAD14]/10 text-[#FAAD14] border-[#FAAD14]/20'
+                              ? 'bg-warning-subtle text-status-warning border-warning-outline'
                               : rec.breachLevel === '中级违约'
-                              ? 'bg-[#FA8C16]/10 text-[#FA8C16] border-[#FA8C16]/20'
-                              : 'bg-[#F05252]/10 text-[#F05252] border-[#F05252]/20'
+                              ? 'bg-warning-subtle text-status-warning border-warning-outline'
+                              : 'bg-error-subtle text-status-error border-error-outline'
                           }`}
                         >
                           {rec.breachLevel}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-[#595959] max-w-[180px] truncate" title={rec.matchedNegativeRule}>
+                      <td className="py-2.5 px-3 text-copy max-w-[180px] truncate" title={rec.matchedNegativeRule}>
                         {rec.matchedNegativeRule}
                       </td>
                       <td className="py-2.5 px-3">
                         <span
-                          className={`font-medium ${
+                          className={`font-semibold ${
                             rec.actionTaken === '准予放行'
-                              ? 'text-[#13BFA6]'
+                              ? 'text-status-success'
                               : rec.actionTaken === '冻结主体账号' || rec.actionTaken === '下架主体产品数据'
-                              ? 'text-[#F05252]'
-                              : 'text-[#FA8C16]'
+                              ? 'text-status-error'
+                              : 'text-status-warning'
                           }`}
                         >
                           {rec.actionTaken}
@@ -1749,7 +1732,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                             setSelectedRecord(rec);
                             setIsRecordDetailOpen(true);
                           }}
-                          className="ui-text-action text-[#4C63FF] hover:underline flex items-center gap-0.5 text-[14px] ml-auto"
+                          className="ui-text-action text-brand hover:underline flex items-center gap-0.5 text-body ml-auto"
                         >
                           <Eye className="w-3 h-3" />
                           查看详情
@@ -1768,7 +1751,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
             pageSize={recordPageSize}
             onPageChange={setRecordPage}
           />
-        </div>
+        </div></div>
       )}
 
       {/* Modal: 审查日志详情弹窗 */}
@@ -1779,88 +1762,88 @@ export const DataPurposeReviewView: React.FC<Props> = ({
           title={`用途审查日志详情 - ${selectedRecord.id}`}
           maxWidth="2xl"
         >
-          <div className="space-y-4 text-[14px]">
+          <div className="space-y-4 text-body">
             {/* Header Status */}
-            <div className="p-3 bg-[#FAFAFB] border border-[#ECEEF2] rounded flex items-center justify-between">
+            <div className="p-3 bg-surface-subtle border border-separator rounded flex items-center justify-between">
               <div>
-                <span className="text-[#8C8C8C] mr-2">违约评级：</span>
+                <span className="text-muted mr-2">违约评级：</span>
                 <span
                   className={`font-semibold px-2 py-0.5 rounded ${
                     selectedRecord.breachLevel === '合规通过'
-                      ? 'bg-[#13BFA6]/10 text-[#13BFA6]'
+                      ? 'bg-success-subtle text-status-success'
                       : selectedRecord.breachLevel === '初级违约'
-                      ? 'bg-[#FAAD14]/10 text-[#FAAD14]'
+                      ? 'bg-warning-subtle text-status-warning'
                       : selectedRecord.breachLevel === '中级违约'
-                      ? 'bg-[#FA8C16]/10 text-[#FA8C16]'
-                      : 'bg-[#F05252]/10 text-[#F05252]'
+                      ? 'bg-warning-subtle text-status-warning'
+                      : 'bg-error-subtle text-status-error'
                   }`}
                 >
                   {selectedRecord.breachLevel}
                 </span>
               </div>
               <div>
-                <span className="text-[#8C8C8C] mr-2">触发处置动作：</span>
-                <span className="font-semibold text-[#262626]">{selectedRecord.actionTaken}</span>
+                <span className="text-muted mr-2">触发处置动作：</span>
+                <span className="font-semibold text-emphasis">{selectedRecord.actionTaken}</span>
               </div>
             </div>
 
             {/* Basic Info */}
-            <div className="grid grid-cols-2 gap-3 p-3 bg-white border border-[#ECEEF2] rounded">
+            <div className="grid grid-cols-2 gap-3 p-3 bg-white border border-separator rounded">
               <div>
-                <span className="text-[#8C8C8C] block mb-0.5">关联审查策略：</span>
-                <span className="font-medium text-[#262626]">{selectedRecord.matchedPolicyName}</span>
+                <span className="text-muted block mb-0.5">关联审查策略：</span>
+                <span className="font-semibold text-emphasis">{selectedRecord.matchedPolicyName}</span>
               </div>
               <div>
-                <span className="text-[#8C8C8C] block mb-0.5">审查环节：</span>
-                <span className="font-medium text-[#4C63FF]">{selectedRecord.stage}</span>
+                <span className="text-muted block mb-0.5">审查环节：</span>
+                <span className="font-semibold text-brand">{selectedRecord.stage}</span>
               </div>
               <div>
-                <span className="text-[#8C8C8C] block mb-0.5">申请主体机构：</span>
-                <span className="text-[#262626]">{selectedRecord.applicantOrg}</span>
+                <span className="text-muted block mb-0.5">申请主体机构：</span>
+                <span className="text-emphasis">{selectedRecord.applicantOrg}</span>
               </div>
               <div>
-                <span className="text-[#8C8C8C] block mb-0.5">关联数据产品：</span>
-                <span className="text-[#262626]">{selectedRecord.productName}</span>
+                <span className="text-muted block mb-0.5">关联数据产品：</span>
+                <span className="text-emphasis">{selectedRecord.productName}</span>
               </div>
               <div>
-                <span className="text-[#8C8C8C] block mb-0.5">审查时间：</span>
-                <span className="font-mono text-[#595959]">{selectedRecord.reviewTime}</span>
+                <span className="text-muted block mb-0.5">审查时间：</span>
+                <span className="font-mono text-copy">{selectedRecord.reviewTime}</span>
               </div>
               <div>
-                <span className="text-[#8C8C8C] block mb-0.5">审查执行者：</span>
-                <span className="text-[#595959]">{selectedRecord.reviewer}</span>
+                <span className="text-muted block mb-0.5">审查执行者：</span>
+                <span className="text-copy">{selectedRecord.reviewer}</span>
               </div>
             </div>
 
             {/* Purpose Comparison */}
-            <div className="space-y-2 p-3 bg-[#FAFAFB] border border-[#ECEEF2] rounded">
+            <div className="space-y-2 p-3 bg-surface-subtle border border-separator rounded">
               <div>
-                <span className="text-[#8C8C8C] block font-medium mb-1">主体申报业务用途：</span>
-                <p className="text-[#262626] bg-white p-2 rounded border border-[#ECEEF2]">
+                <span className="text-muted block font-semibold mb-1">主体申报业务用途：</span>
+                <p className="text-emphasis bg-white p-2 rounded border border-separator">
                   {selectedRecord.declaredPurpose}
                 </p>
               </div>
               <div>
-                <span className="text-[#8C8C8C] block font-medium mb-1">探针监测实际用途行为特征：</span>
-                <p className="text-[#262626] bg-white p-2 rounded border border-[#ECEEF2]">
+                <span className="text-muted block font-semibold mb-1">探针监测实际用途行为特征：</span>
+                <p className="text-emphasis bg-white p-2 rounded border border-separator">
                   {selectedRecord.actualBehavior}
                 </p>
               </div>
             </div>
 
             {/* Exception Detail & Matched Negative Rule */}
-            <div className="p-3 bg-[#EEF3FF]/40 border border-[#4C63FF]/20 rounded space-y-2">
+            <div className="p-3 bg-brand-subtle/40 border border-brand/20 rounded space-y-2">
               <div>
-                <span className="text-[#4C63FF] font-medium block mb-1 flex items-center gap-1.5">
+                <span className="text-brand font-semibold block mb-1 flex items-center gap-1.5">
                   <ShieldAlert className="w-3.5 h-3.5" />
                   命中负面规则：
                 </span>
-                <p className="text-[#262626] font-medium">{selectedRecord.matchedNegativeRule}</p>
+                <p className="text-emphasis font-semibold">{selectedRecord.matchedNegativeRule}</p>
               </div>
               {selectedRecord.exceptionDetail && (
                 <div>
-                  <span className="text-[#8C8C8C] block mb-1">异常日志研判说明：</span>
-                  <p className="text-[#595959] leading-relaxed">{selectedRecord.exceptionDetail}</p>
+                  <span className="text-muted block mb-1">异常日志研判说明：</span>
+                  <p className="text-copy leading-relaxed">{selectedRecord.exceptionDetail}</p>
                 </div>
               )}
             </div>
@@ -1868,29 +1851,29 @@ export const DataPurposeReviewView: React.FC<Props> = ({
             {/* Payload Snapshot & Hash */}
             {selectedRecord.payloadSnapshot && (
               <div>
-                <span className="text-[#8C8C8C] block font-medium mb-1">审查证据载荷镜像（JSON）：</span>
-                <pre className="p-2.5 bg-[#262626] text-[#13BFA6] rounded font-mono text-[12px] overflow-x-auto">
+                <span className="text-muted block font-semibold mb-1">审查证据载荷镜像（JSON）：</span>
+                <pre className="p-2.5 bg-emphasis text-status-success rounded font-mono text-caption overflow-x-auto">
                   {selectedRecord.payloadSnapshot}
                 </pre>
               </div>
             )}
 
             {selectedRecord.evidenceHash && (
-              <div className="text-[12px] text-[#8C8C8C] flex items-center gap-1.5 font-mono">
+              <div className="text-caption text-muted flex items-center gap-1.5 font-mono">
                 <span>区块链存证哈希：</span>
-                <span className="text-[#4C63FF] truncate">{selectedRecord.evidenceHash}</span>
+                <span className="text-brand truncate">{selectedRecord.evidenceHash}</span>
               </div>
             )}
 
             {selectedRecord.disposalRemark && (
-              <div className="p-2.5 bg-[#FFFBE6] border border-[#FFE58F] rounded text-[14px] text-[#595959]">
-                <span className="font-semibold text-[#FAAD14] mr-1">处置批注：</span>
+              <div className="p-2.5 bg-warning-subtle border border-warning-outline rounded text-body text-copy">
+                <span className="font-semibold text-status-warning mr-1">处置批注：</span>
                 {selectedRecord.disposalRemark}
               </div>
             )}
 
             {/* Footer Buttons */}
-            <div className="flex items-center justify-between pt-3 border-t border-[#ECEEF2]">
+            <div className="flex items-center justify-between pt-3 border-t border-separator">
               <button
                 type="button"
                 onClick={() => {
@@ -1898,14 +1881,14 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                   setDisposalRemark(selectedRecord.disposalRemark || '');
                   setIsDisposalModalOpen(true);
                 }}
-                className="ui-button px-3 py-1.5 text-[14px] text-[#4C63FF] bg-[#EEF3FF] border border-[#4C63FF]/30 rounded hover:bg-[#EEF3FF]/80 transition-colors"
+                className="ui-button px-3 py-1.5 text-body text-brand bg-brand-subtle border border-brand/30 rounded hover:bg-brand-subtle/80 transition-colors"
               >
                 人工下发/变更处置动作
               </button>
               <button
                 type="button"
                 onClick={() => setIsRecordDetailOpen(false)}
-                className="ui-button px-4 py-1.5 text-[14px] text-[#595959] bg-white border border-[#D9DDE5] rounded hover:bg-[#F5F6F8] transition-colors"
+                className="ui-button px-4 py-1.5 text-body text-copy bg-white border border-outline rounded hover:bg-surface-muted transition-colors"
               >
                 关闭
               </button>
@@ -1922,9 +1905,9 @@ export const DataPurposeReviewView: React.FC<Props> = ({
           title={`执行人工处置闭环 - ${selectedRecord.id}`}
           maxWidth="md"
         >
-          <div className="space-y-4 text-[14px]">
+          <div className="space-y-4 text-body">
             <div>
-              <label className="block text-[14px] font-medium text-[#262626] mb-1.5">
+              <label className="block text-body font-semibold text-emphasis mb-1.5">
                 变更处置动作
               </label>
               <select
@@ -1932,7 +1915,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                 onChange={(e) =>
                   setDisposalAction(e.target.value as PurposeReviewRecord['actionTaken'])
                 }
-                className="ui-control w-full h-8 px-2.5 text-[14px] border border-[#D9DDE5] rounded bg-white focus:outline-none focus:border-[#4C63FF]"
+                className="ui-control w-full h-8 px-2.5 text-body border border-outline rounded bg-white focus:outline-none focus:border-brand"
               >
                 <option value="准予放行">准予放行（复核无违约，恢复正常状态）</option>
                 <option value="通知告警">通知告警（向申请主体发送限期整改通知）</option>
@@ -1945,7 +1928,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
             </div>
 
             <div>
-              <label className="block text-[14px] font-medium text-[#262626] mb-1.5">
+              <label className="block text-body font-semibold text-emphasis mb-1.5">
                 处置批注与整改要求说明
               </label>
               <textarea
@@ -1953,15 +1936,15 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                 value={disposalRemark}
                 onChange={(e) => setDisposalRemark(e.target.value)}
                 placeholder="请输入处置原因、法律法规依据及下发给主体的整改时限要求..."
-                className="w-full p-2.5 text-[14px] border border-[#D9DDE5] rounded focus:outline-none focus:border-[#4C63FF] transition-colors resize-none"
+                className="w-full p-2.5 text-body border border-outline rounded focus:outline-none focus:border-brand transition-colors resize-none"
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#ECEEF2]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-separator">
               <button
                 type="button"
                 onClick={() => setIsDisposalModalOpen(false)}
-                className="ui-button px-3 py-1.5 text-[14px] text-[#595959] bg-white border border-[#D9DDE5] rounded hover:bg-[#F5F6F8]"
+                className="ui-button px-3 py-1.5 text-body text-copy bg-white border border-outline rounded hover:bg-surface-muted"
               >
                 取消
               </button>
@@ -1977,7 +1960,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                   setIsDisposalModalOpen(false);
                   showToast('处置动作已下发并存证', 'success');
                 }}
-                className="ui-button px-4 py-1.5 text-[14px] text-white bg-[#4C63FF] rounded hover:bg-[#667AFF]"
+                className="ui-button px-4 py-1.5 text-body text-white bg-brand rounded hover:bg-brand-hover"
               >
                 确认执行处置
               </button>

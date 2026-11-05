@@ -40,33 +40,34 @@ export const Modal: React.FC<ModalProps> = ({
       style={{ backgroundColor: 'rgba(0, 0, 0, 0.40)' }}
     >
       <div
-        className={`w-full ${maxWidthStyle} bg-white rounded-[8px] overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-150 border border-[#ECEEF2]`}
-        style={{ boxShadow: '0 6px 20px rgba(0, 0, 0, 0.12)' }}
+        className={`ui-modal w-full ${maxWidthStyle} bg-white rounded-lg overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-150 border border-separator`}
         role="dialog"
         aria-modal="true"
+        aria-label={title}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#ECEEF2] bg-white">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-separator bg-white">
           <div className="flex items-center gap-2">
-            <span className="w-[3px] h-[14px] bg-[#4C63FF] rounded-[1px]"></span>
-            <h3 className="text-[18px] font-[600] leading-[26px] text-[#262626]">{title}</h3>
+            <span className="w-[3px] h-[14px] bg-brand rounded-[1px]"></span>
+            <h3 className="text-section font-semibold leading-[26px] text-emphasis">{title}</h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-[#8C8C8C] hover:text-[#262626] rounded-[4px] hover:bg-[#F5F6F8] transition-colors"
+            aria-label="关闭对话框"
+            className="p-1.5 text-muted hover:text-emphasis rounded-[4px] hover:bg-surface-muted transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body: padding 24px */}
-        <div className="p-6 overflow-y-auto flex-1 text-[14px] leading-[22px] text-[#262626] space-y-4">
+        <div className="p-6 overflow-y-auto flex-1 text-body leading-[22px] text-emphasis space-y-4">
           {children}
         </div>
 
         {/* Footer: button gap 8px, right-aligned */}
         {footer && (
-          <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-[#ECEEF2] bg-[#FAFAFB]">
+          <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-separator bg-surface-subtle">
             {footer}
           </div>
         )}

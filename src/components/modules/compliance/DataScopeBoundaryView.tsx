@@ -1,3 +1,4 @@
+import { SearchPanel, SearchField, useSearchFilters } from '../../common/SearchPanel';
 import { TableScroll } from '../../common/TableScroll';
 import React, { useState } from 'react';
 import {
@@ -121,6 +122,12 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
   const [productActionFilter, setProductActionFilter] = useState<string>('全部');
   const [productPage, setProductPage] = useState(1);
 
+
+ const configFilters=useSearchFilters({configSearch,nodeFilter,statusFilter});
+
+ const resourceFilters=useSearchFilters({resourceSearch,resourceTypeFilter,resourceActionFilter});
+
+ const productFilters=useSearchFilters({productSearch,productTypeFilter,productActionFilter});
   // Selected entities for detail modal
   const [selectedConfig, setSelectedConfig] = useState<DataClassificationConfig | null>(null);
   const [selectedResourceLog, setSelectedResourceLog] = useState<ResourceUsageComplianceLog | null>(null);
@@ -382,11 +389,11 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
   // Filtered Configs
   const filteredConfigs = configs.filter((c) => {
     const matchSearch =
-      c.policyName.toLowerCase().includes(configSearch.toLowerCase()) ||
-      c.id.toLowerCase().includes(configSearch.toLowerCase());
+      c.policyName.toLowerCase().includes(configFilters.applied.configSearch.toLowerCase()) ||
+      c.id.toLowerCase().includes(configFilters.applied.configSearch.toLowerCase());
     const matchNode =
-      nodeFilter === '全部' || (c.appliedNodes && c.appliedNodes.includes(nodeFilter));
-    const matchStatus = statusFilter === '全部' || c.status === statusFilter;
+      configFilters.applied.nodeFilter === '全部' || (c.appliedNodes && c.appliedNodes.includes(configFilters.applied.nodeFilter));
+    const matchStatus = configFilters.applied.statusFilter === '全部' || c.status === configFilters.applied.statusFilter;
     return matchSearch && matchNode && matchStatus;
   });
 
@@ -400,12 +407,12 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
   // Filtered Resource Logs
   const filteredResourceLogs = resourceLogs.filter((log) => {
     const matchSearch =
-      log.id.toLowerCase().includes(resourceSearch.toLowerCase()) ||
-      log.resourceName.toLowerCase().includes(resourceSearch.toLowerCase()) ||
-      log.matchedPolicyName.toLowerCase().includes(resourceSearch.toLowerCase()) ||
-      log.orderNo.toLowerCase().includes(resourceSearch.toLowerCase());
-    const matchType = resourceTypeFilter === '全部' || log.checkType === resourceTypeFilter;
-    const matchAction = resourceActionFilter === '全部' || log.actionTaken === resourceActionFilter;
+      log.id.toLowerCase().includes(resourceFilters.applied.resourceSearch.toLowerCase()) ||
+      log.resourceName.toLowerCase().includes(resourceFilters.applied.resourceSearch.toLowerCase()) ||
+      log.matchedPolicyName.toLowerCase().includes(resourceFilters.applied.resourceSearch.toLowerCase()) ||
+      log.orderNo.toLowerCase().includes(resourceFilters.applied.resourceSearch.toLowerCase());
+    const matchType = resourceFilters.applied.resourceTypeFilter === '全部' || log.checkType === resourceFilters.applied.resourceTypeFilter;
+    const matchAction = resourceFilters.applied.resourceActionFilter === '全部' || log.actionTaken === resourceFilters.applied.resourceActionFilter;
     return matchSearch && matchType && matchAction;
   });
 
@@ -417,12 +424,12 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
   // Filtered Product Logs
   const filteredProductLogs = productLogs.filter((log) => {
     const matchSearch =
-      log.id.toLowerCase().includes(productSearch.toLowerCase()) ||
-      log.productName.toLowerCase().includes(productSearch.toLowerCase()) ||
-      log.matchedPolicyName.toLowerCase().includes(productSearch.toLowerCase()) ||
-      log.orderNo.toLowerCase().includes(productSearch.toLowerCase());
-    const matchType = productTypeFilter === '全部' || log.checkType === productTypeFilter;
-    const matchAction = productActionFilter === '全部' || log.actionTaken === productActionFilter;
+      log.id.toLowerCase().includes(productFilters.applied.productSearch.toLowerCase()) ||
+      log.productName.toLowerCase().includes(productFilters.applied.productSearch.toLowerCase()) ||
+      log.matchedPolicyName.toLowerCase().includes(productFilters.applied.productSearch.toLowerCase()) ||
+      log.orderNo.toLowerCase().includes(productFilters.applied.productSearch.toLowerCase());
+    const matchType = productFilters.applied.productTypeFilter === '全部' || log.checkType === productFilters.applied.productTypeFilter;
+    const matchAction = productFilters.applied.productActionFilter === '全部' || log.actionTaken === productFilters.applied.productActionFilter;
     return matchSearch && matchType && matchAction;
   });
 
@@ -435,27 +442,27 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
   const renderExceptionPolicyTag = (action: ExceptionActionPolicy | string) => {
     if (action === '阻断传输') {
       return (
-        <span className="inline-flex items-center h-[24px] px-[8px] rounded-[4px] text-[12px] font-[500] bg-[#FFF1F0] text-[#CF3D3D] border border-[#FFA39E]">
+        <span className="ui-status inline-flex items-center h-[24px] px-[8px] rounded-[4px] text-caption font-semibold bg-error-subtle text-status-error border border-error-outline">
           阻断传输
         </span>
       );
     }
     if (action === '冻结主体账号') {
       return (
-        <span className="inline-flex items-center h-[24px] px-[8px] rounded-[4px] text-[12px] font-[500] bg-[#FFF0F6] text-[#C41D7F] border border-[#FFADD2]">
+        <span className="ui-status inline-flex items-center h-[24px] px-[8px] rounded-[4px] text-caption font-semibold bg-error-subtle text-status-error border border-error-outline">
           冻结主体账号
         </span>
       );
     }
     if (action === '告警通知') {
       return (
-        <span className="inline-flex items-center h-[24px] px-[8px] rounded-[4px] text-[12px] font-[500] bg-[#FFF7E6] text-[#AD6800] border border-[#FFE7BA]">
+        <span className="ui-status inline-flex items-center h-[24px] px-[8px] rounded-[4px] text-caption font-semibold bg-warning-subtle text-status-warning border border-warning-outline">
           告警通知
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center h-[24px] px-[8px] rounded-[4px] text-[12px] font-[500] bg-[#E8FAF5] text-[#109E89] border border-[#A7E8D8]">
+      <span className="ui-status inline-flex items-center h-[24px] px-[8px] rounded-[4px] text-caption font-semibold bg-success-subtle text-status-success border border-success-outline">
         {action}
       </span>
     );
@@ -469,23 +476,23 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
     return (
       <div className="space-y-[16px]">
         {/* Page Header with Breadcrumbs & Back */}
-        <div className="flex items-center justify-between pb-3 border-b border-[#ECEEF2]">
+        <div className="flex items-center justify-between pb-3 border-b border-separator">
           <div>
-            <div className="text-[12px] text-[#8C8C8C] mb-1 flex items-center gap-1.5">
+            <div className="text-caption text-muted mb-1 flex items-center gap-1.5">
               <span>数据合规验证管理</span>
               <span>/</span>
               <span
                 onClick={() => setViewMode('list')}
-                className="hover:text-[#4C63FF] cursor-pointer"
+                className="hover:text-brand cursor-pointer"
               >
                 数据范围边界管控
               </span>
               <span>/</span>
-              <span className="text-[#262626] font-medium">
+              <span className="text-emphasis font-semibold">
                 {isEdit ? '编辑边界管控规则' : '新增数据分类分级边界管控规则'}
               </span>
             </div>
-            <h2 className="text-[20px] font-[600] leading-[28px] text-[#262626]">
+            <h2 className="text-page-title font-semibold leading-[28px] text-emphasis">
               {isEdit ? `编辑边界管控规则 (${selectedConfig?.id})` : '新增数据分类分级边界管控规则'}
             </h2>
           </div>
@@ -503,15 +510,15 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
         <div className="space-y-[16px]">
           {/* Card 1: 基本策略信息 */}
           <div className="content-card space-y-[20px]">
-            <div className="text-[16px] font-[600] leading-[24px] text-[#262626] flex items-center gap-2 border-b border-[#ECEEF2] pb-3">
-              <span className="w-1.5 h-4 bg-[#4C63FF] rounded-xs"></span>
+            <div className="text-body-large font-semibold leading-[24px] text-emphasis flex items-center gap-2 border-b border-separator pb-3">
+              <span className="w-1.5 h-4 bg-brand rounded-xs"></span>
               基本策略定义
             </div>
 
             {/* a: 策略名称 */}
             <div>
-              <label className="block text-[14px] text-[#595959] font-[500] mb-2">
-                数据分级分类策略名称 <span className="text-[#F05252]">*</span>
+              <label className="block text-body text-copy font-semibold mb-2">
+                数据分级分类策略名称 <span className="text-status-error">*</span>
               </label>
               <input
                 type="text"
@@ -524,26 +531,26 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
 
             {/* b: 应用业务节点 */}
             <div>
-              <label className="block text-[14px] text-[#595959] font-[500] mb-2">
-                应用业务节点 <span className="text-[#F05252]">*</span>
+              <label className="block text-body text-copy font-semibold mb-2">
+                应用业务节点 <span className="text-status-error">*</span>
               </label>
               <div className="relative w-full">
                 <div
                   onClick={() => setIsNodeDropdownOpen(!isNodeDropdownOpen)}
-                  className="min-h-[36px] px-3 py-1.5 bg-white border border-[#D9DDE5] rounded-[4px] flex items-center justify-between cursor-pointer hover:border-[#4C63FF] transition-colors"
+                  className="min-h-8 px-3 py-1.5 bg-white border border-outline rounded-[4px] flex items-center justify-between cursor-pointer hover:border-brand transition-colors"
                 >
                   <div className="flex flex-wrap gap-1.5 items-center">
                     {formData.appliedNodes.length === 0 ? (
-                      <span className="text-[#BFBFBF] text-[14px]">请选择业务节点...</span>
+                      <span className="text-disabled text-body">请选择业务节点...</span>
                     ) : (
                       formData.appliedNodes.map((n) => (
                         <span
                           key={n}
-                          className="inline-flex items-center gap-1 text-[12px] px-2 py-0.5 rounded-[4px] bg-[#EEF3FF] text-[#4C63FF] font-medium"
+                          className="inline-flex items-center gap-1 text-caption px-2 py-0.5 rounded-[4px] bg-brand-subtle text-brand font-semibold"
                         >
                           {n}
                           <X
-                            className="w-3 h-3 hover:text-[#CF3D3D] cursor-pointer"
+                            className="w-3 h-3 hover:text-status-error cursor-pointer"
                             onClick={(e) => {
                               e.stopPropagation();
                               toggleNodeSelection(n);
@@ -554,28 +561,28 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                     )}
                   </div>
                   <ChevronDown
-                    className={`w-4 h-4 text-[#8C8C8C] transition-transform shrink-0 ${
+                    className={`w-4 h-4 text-muted transition-transform shrink-0 ${
                       isNodeDropdownOpen ? 'rotate-180' : ''
                     }`}
                   />
                 </div>
 
                 {isNodeDropdownOpen && (
-                  <div className="absolute top-[42px] left-0 right-0 bg-white border border-[#D9DDE5] rounded-[6px] shadow-lg z-50 p-2 max-h-[240px] overflow-y-auto space-y-1">
-                    <div className="flex items-center justify-between pb-1.5 border-b border-[#ECEEF2] text-[12px] text-[#8C8C8C] px-2">
+                  <div className="absolute top-[42px] left-0 right-0 bg-white border border-outline rounded-[6px] shadow-lg z-50 p-2 max-h-[240px] overflow-y-auto space-y-1">
+                    <div className="flex items-center justify-between pb-1.5 border-b border-separator text-caption text-muted px-2">
                       <span>已选 {formData.appliedNodes.length} / {ALL_BUSINESS_NODES.length} 个节点</span>
                       <div className="space-x-3">
                         <button
                           type="button"
                           onClick={() => setFormData({ ...formData, appliedNodes: [...ALL_BUSINESS_NODES] })}
-                          className="text-[#4C63FF] hover:underline"
+                          className="text-brand hover:underline"
                         >
                           全选
                         </button>
                         <button
                           type="button"
                           onClick={() => setFormData({ ...formData, appliedNodes: [] })}
-                          className="text-[#8C8C8C] hover:underline"
+                          className="text-muted hover:underline"
                         >
                           清空
                         </button>
@@ -587,12 +594,12 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                         <div
                           key={node}
                           onClick={() => toggleNodeSelection(node)}
-                          className={`flex items-center justify-between px-3 py-2 rounded-[4px] text-[14px] cursor-pointer ${
-                            checked ? 'bg-[#EEF3FF] text-[#4C63FF] font-medium' : 'hover:bg-[#F5F6F8] text-[#262626]'
+                          className={`flex items-center justify-between px-3 py-2 rounded-[4px] text-body cursor-pointer ${
+                            checked ? 'bg-brand-subtle text-brand font-semibold' : 'hover:bg-surface-muted text-emphasis'
                           }`}
                         >
                           <span>{node}</span>
-                          {checked && <Check className="w-4 h-4 text-[#4C63FF]" />}
+                          {checked && <Check className="w-4 h-4 text-brand" />}
                         </div>
                       );
                     })}
@@ -603,19 +610,19 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
 
             {/* c: 数据类型 */}
             <div>
-              <label className="block text-[14px] text-[#595959] font-[500] mb-2">
-                数据类型 <span className="text-[#F05252]">*</span>
+              <label className="block text-body text-copy font-semibold mb-2">
+                数据类型 <span className="text-status-error">*</span>
               </label>
-              <div className="flex items-center gap-8 p-3 bg-[#FAFAFB] border border-[#ECEEF2] rounded-[4px] w-full">
+              <div className="flex items-center gap-8 p-3 bg-surface-subtle border border-separator rounded-[4px] w-full">
                 <label className="flex items-center gap-2 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={formData.dataTypes.includes('数据资源')}
                     onChange={() => toggleDataTypeSelection('数据资源')}
-                    className="accent-[#4C63FF] w-4 h-4 rounded-xs cursor-pointer"
+                    className="accent-[var(--color-primary)] w-4 h-4 rounded-xs cursor-pointer"
                   />
-                  <Database className="w-4 h-4 text-[#1677FF]" />
-                  <span className="text-[#262626] font-medium text-[14px]">数据资源</span>
+                  <Database className="w-4 h-4 text-status-info" />
+                  <span className="text-emphasis font-semibold text-body">数据资源</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -623,10 +630,10 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                     type="checkbox"
                     checked={formData.dataTypes.includes('数据产品')}
                     onChange={() => toggleDataTypeSelection('数据产品')}
-                    className="accent-[#4C63FF] w-4 h-4 rounded-xs cursor-pointer"
+                    className="accent-[var(--color-primary)] w-4 h-4 rounded-xs cursor-pointer"
                   />
-                  <Box className="w-4 h-4 text-[#4C63FF]" />
-                  <span className="text-[#262626] font-medium text-[14px]">数据产品</span>
+                  <Box className="w-4 h-4 text-brand" />
+                  <span className="text-emphasis font-semibold text-body">数据产品</span>
                 </label>
               </div>
             </div>
@@ -635,27 +642,27 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
           {/* Card 2: 数据资源边界约束与异常行为策略 (If '数据资源' is checked) */}
           {formData.dataTypes.includes('数据资源') && (
             <div className="content-card space-y-[16px]">
-              <div className="text-[16px] font-[600] leading-[24px] text-[#262626] border-b border-[#ECEEF2] pb-3">
+              <div className="text-body-large font-semibold leading-[24px] text-emphasis border-b border-separator pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="w-1.5 h-4 bg-[#1677FF] rounded-xs"></span>
+                  <span className="w-1.5 h-4 bg-status-info rounded-xs"></span>
                   <span>数据资源边界约束与异常行为策略配置</span>
                 </div>
               </div>
 
-              <div className="border border-[#ECEEF2] rounded-[6px] min-w-0">
-                <TableScroll columns={3}><table className="w-full text-left text-[14px] border-collapse">
+              <div className="border border-separator rounded-[6px] min-w-0">
+                <TableScroll columns={3}><table className="w-full text-left text-body border-collapse">
                   <thead>
-                    <tr className="bg-[#FAFAFB] border-b border-[#ECEEF2] text-[#595959] h-[44px] text-[14px] font-[500]">
+                    <tr className="bg-surface-subtle border-b border-separator text-copy h-[44px] text-body font-semibold">
                       <th className="px-4 py-2 w-[200px]">约束规则项</th>
                       <th className="px-4 py-2">准入约束规则配置</th>
                       <th className="px-4 py-2 w-[190px]">触发异常行为联动策略</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ECEEF2]">
+                  <tbody className="divide-y divide-separator">
                     {/* 1. 资源共享范围 */}
                     <tr>
-                      <td className="px-4 py-3.5 font-medium text-[#262626]">
-                        资源共享范围 <span className="text-[#F05252]">*</span>
+                      <td className="px-4 py-3.5 font-semibold text-emphasis">
+                        资源共享范围 <span className="text-status-error">*</span>
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-6">
@@ -676,9 +683,9 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                                     }
                                   }));
                                 }}
-                                className="accent-[#4C63FF] w-4 h-4 cursor-pointer"
+                                className="accent-[var(--color-primary)] w-4 h-4 cursor-pointer"
                               />
-                              <span className="text-[#262626]">{scope}</span>
+                              <span className="text-emphasis">{scope}</span>
                             </label>
                           ))}
                         </div>
@@ -695,7 +702,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                               }
                             }))
                           }
-                          className="input-control h-[32px] text-[14px]"
+                          className="input-control h-[32px] text-body"
                         >
                           {EXCEPTION_POLICIES.map((p) => (
                             <option key={p} value={p}>{p}</option>
@@ -706,8 +713,8 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
 
                     {/* 2. 资源申请类型限制 */}
                     <tr>
-                      <td className="px-4 py-3.5 font-medium text-[#262626]">
-                        资源申请类型限制 <span className="text-[#F05252]">*</span>
+                      <td className="px-4 py-3.5 font-semibold text-emphasis">
+                        资源申请类型限制 <span className="text-status-error">*</span>
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-6">
@@ -728,9 +735,9 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                                     }
                                   }));
                                 }}
-                                className="accent-[#4C63FF] w-4 h-4 cursor-pointer"
+                                className="accent-[var(--color-primary)] w-4 h-4 cursor-pointer"
                               />
-                              <span className="text-[#262626]">{type}</span>
+                              <span className="text-emphasis">{type}</span>
                             </label>
                           ))}
                         </div>
@@ -747,7 +754,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                               }
                             }))
                           }
-                          className="input-control h-[32px] text-[14px]"
+                          className="input-control h-[32px] text-body"
                         >
                           {EXCEPTION_POLICIES.map((p) => (
                             <option key={p} value={p}>{p}</option>
@@ -758,8 +765,8 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
 
                     {/* 3. 资源申请主体权限 */}
                     <tr>
-                      <td className="px-4 py-3.5 font-medium text-[#262626]">
-                        资源申请主体权限 <span className="text-[#F05252]">*</span>
+                      <td className="px-4 py-3.5 font-semibold text-emphasis">
+                        资源申请主体权限 <span className="text-status-error">*</span>
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-6">
@@ -780,9 +787,9 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                                     }
                                   }));
                                 }}
-                                className="accent-[#4C63FF] w-4 h-4 cursor-pointer"
+                                className="accent-[var(--color-primary)] w-4 h-4 cursor-pointer"
                               />
-                              <span className="text-[#262626]">{subj}</span>
+                              <span className="text-emphasis">{subj}</span>
                             </label>
                           ))}
                         </div>
@@ -799,7 +806,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                               }
                             }))
                           }
-                          className="input-control h-[32px] text-[14px]"
+                          className="input-control h-[32px] text-body"
                         >
                           {EXCEPTION_POLICIES.map((p) => (
                             <option key={p} value={p}>{p}</option>
@@ -810,8 +817,8 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
 
                     {/* 4. 资源申请地域限制 */}
                     <tr>
-                      <td className="px-4 py-3.5 font-medium text-[#262626]">
-                        资源申请地域限制 <span className="text-[#F05252]">*</span>
+                      <td className="px-4 py-3.5 font-semibold text-emphasis">
+                        资源申请地域限制 <span className="text-status-error">*</span>
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex flex-wrap gap-2 max-w-[580px]">
@@ -822,10 +829,10 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                                 key={region}
                                 type="button"
                                 onClick={() => toggleRegionSelection(region)}
-                                className={`text-[12px] px-2.5 py-1 rounded-[4px] border transition-colors cursor-pointer ${
+                                className={`text-caption px-2.5 py-1 rounded-[4px] border transition-colors cursor-pointer ${
                                   selected
-                                    ? 'bg-[#EEF3FF] text-[#4C63FF] border-[#4C63FF] font-medium'
-                                    : 'bg-white text-[#595959] border-[#D9DDE5] hover:border-[#8C8C8C]'
+                                    ? 'bg-brand-subtle text-brand border-brand font-semibold'
+                                    : 'bg-white text-copy border-outline hover:border-muted'
                                 }`}
                               >
                                 {region}
@@ -846,7 +853,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                               }
                             }))
                           }
-                          className="input-control h-[32px] text-[14px]"
+                          className="input-control h-[32px] text-body"
                         >
                           {EXCEPTION_POLICIES.map((p) => (
                             <option key={p} value={p}>{p}</option>
@@ -857,8 +864,8 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
 
                     {/* 5. 资源使用期限限制 */}
                     <tr>
-                      <td className="px-4 py-3.5 font-medium text-[#262626]">
-                        资源使用期限限制 <span className="text-[#F05252]">*</span>
+                      <td className="px-4 py-3.5 font-semibold text-emphasis">
+                        资源使用期限限制 <span className="text-status-error">*</span>
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-6">
@@ -877,9 +884,9 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                                     }
                                   }))
                                 }
-                                className="accent-[#4C63FF] w-4 h-4 cursor-pointer"
+                                className="accent-[var(--color-primary)] w-4 h-4 cursor-pointer"
                               />
-                              <span className="text-[#262626]">{period}</span>
+                              <span className="text-emphasis">{period}</span>
                             </label>
                           ))}
                         </div>
@@ -896,7 +903,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                               }
                             }))
                           }
-                          className="input-control h-[32px] text-[14px]"
+                          className="input-control h-[32px] text-body"
                         >
                           {EXCEPTION_POLICIES.map((p) => (
                             <option key={p} value={p}>{p}</option>
@@ -913,27 +920,27 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
           {/* Card 3: 数据产品边界约束与异常行为策略 (If '数据产品' is checked) */}
           {formData.dataTypes.includes('数据产品') && (
             <div className="content-card space-y-[16px]">
-              <div className="text-[16px] font-[600] leading-[24px] text-[#262626] border-b border-[#ECEEF2] pb-3">
+              <div className="text-body-large font-semibold leading-[24px] text-emphasis border-b border-separator pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="w-1.5 h-4 bg-[#4C63FF] rounded-xs"></span>
+                  <span className="w-1.5 h-4 bg-brand rounded-xs"></span>
                   <span>数据产品边界约束与异常行为策略配置</span>
                 </div>
               </div>
 
-              <div className="border border-[#ECEEF2] rounded-[6px] min-w-0">
-                <TableScroll columns={3}><table className="w-full text-left text-[14px] border-collapse">
+              <div className="border border-separator rounded-[6px] min-w-0">
+                <TableScroll columns={3}><table className="w-full text-left text-body border-collapse">
                   <thead>
-                    <tr className="bg-[#FAFAFB] border-b border-[#ECEEF2] text-[#595959] h-[44px] text-[14px] font-[500]">
+                    <tr className="bg-surface-subtle border-b border-separator text-copy h-[44px] text-body font-semibold">
                       <th className="px-4 py-2 w-[200px]">约束规则项</th>
                       <th className="px-4 py-2">准入约束规则配置</th>
                       <th className="px-4 py-2 w-[190px]">触发异常行为联动策略</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ECEEF2]">
+                  <tbody className="divide-y divide-separator">
                     {/* 1. 产品订阅范围 */}
                     <tr>
-                      <td className="px-4 py-3.5 font-medium text-[#262626]">
-                        产品订阅范围 <span className="text-[#F05252]">*</span>
+                      <td className="px-4 py-3.5 font-semibold text-emphasis">
+                        产品订阅范围 <span className="text-status-error">*</span>
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-6">
@@ -952,9 +959,9 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                                     }
                                   }))
                                 }
-                                className="accent-[#4C63FF] w-4 h-4 cursor-pointer"
+                                className="accent-[var(--color-primary)] w-4 h-4 cursor-pointer"
                               />
-                              <span className="text-[#262626]">{sub}</span>
+                              <span className="text-emphasis">{sub}</span>
                             </label>
                           ))}
                         </div>
@@ -971,7 +978,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                               }
                             }))
                           }
-                          className="input-control h-[32px] text-[14px]"
+                          className="input-control h-[32px] text-body"
                         >
                           {EXCEPTION_POLICIES.map((p) => (
                             <option key={p} value={p}>{p}</option>
@@ -982,8 +989,8 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
 
                     {/* 2. 数据交付行为限制 */}
                     <tr>
-                      <td className="px-4 py-3.5 font-medium text-[#262626]">
-                        数据交付行为限制 <span className="text-[#F05252]">*</span>
+                      <td className="px-4 py-3.5 font-semibold text-emphasis">
+                        数据交付行为限制 <span className="text-status-error">*</span>
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-6">
@@ -1004,9 +1011,9 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                                     }
                                   }));
                                 }}
-                                className="accent-[#4C63FF] w-4 h-4 cursor-pointer"
+                                className="accent-[var(--color-primary)] w-4 h-4 cursor-pointer"
                               />
-                              <span className="text-[#262626]">{deliv}</span>
+                              <span className="text-emphasis">{deliv}</span>
                             </label>
                           ))}
                         </div>
@@ -1023,7 +1030,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                               }
                             }))
                           }
-                          className="input-control h-[32px] text-[14px]"
+                          className="input-control h-[32px] text-body"
                         >
                           {EXCEPTION_POLICIES.map((p) => (
                             <option key={p} value={p}>{p}</option>
@@ -1034,8 +1041,8 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
 
                     {/* 3. 数据传输行为限制 */}
                     <tr>
-                      <td className="px-4 py-3.5 font-medium text-[#262626]">
-                        数据传输行为限制 <span className="text-[#F05252]">*</span>
+                      <td className="px-4 py-3.5 font-semibold text-emphasis">
+                        数据传输行为限制 <span className="text-status-error">*</span>
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-6">
@@ -1054,9 +1061,9 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                                     }
                                   }))
                                 }
-                                className="accent-[#4C63FF] w-4 h-4 cursor-pointer"
+                                className="accent-[var(--color-primary)] w-4 h-4 cursor-pointer"
                               />
-                              <span className="text-[#262626]">{trans}</span>
+                              <span className="text-emphasis">{trans}</span>
                             </label>
                           ))}
                         </div>
@@ -1073,7 +1080,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                               }
                             }))
                           }
-                          className="input-control h-[32px] text-[14px]"
+                          className="input-control h-[32px] text-body"
                         >
                           {EXCEPTION_POLICIES.map((p) => (
                             <option key={p} value={p}>{p}</option>
@@ -1089,7 +1096,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
 
           {/* Card 4: 备注说明 */}
           <div className="content-card space-y-[12px]">
-            <label className="block text-[14px] text-[#595959] font-[500]">
+            <label className="block text-body text-copy font-semibold">
               备注说明
             </label>
             <textarea
@@ -1133,21 +1140,21 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
     return (
       <div className="space-y-[16px]">
         {/* Page Header with Breadcrumbs & Back */}
-        <div className="flex items-center justify-between pb-3 border-b border-[#ECEEF2]">
+        <div className="flex items-center justify-between pb-3 border-b border-separator">
           <div>
-            <div className="text-[12px] text-[#8C8C8C] mb-1 flex items-center gap-1.5">
+            <div className="text-caption text-muted mb-1 flex items-center gap-1.5">
               <span>数据合规验证管理</span>
               <span>/</span>
               <span
                 onClick={() => setViewMode('list')}
-                className="hover:text-[#4C63FF] cursor-pointer"
+                className="hover:text-brand cursor-pointer"
               >
                 数据范围边界管控
               </span>
               <span>/</span>
-              <span className="text-[#262626] font-medium">策略详情</span>
+              <span className="text-emphasis font-semibold">策略详情</span>
             </div>
-            <h2 className="text-[20px] font-[600] leading-[28px] text-[#262626]">
+            <h2 className="text-page-title font-semibold leading-[28px] text-emphasis">
               边界管控策略详情 - {selectedConfig.policyName}
             </h2>
           </div>
@@ -1174,53 +1181,53 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
         {/* Detail Cards */}
         <div className="content-card space-y-[20px]">
           {/* Header Status Bar */}
-          <div className="p-4 bg-[#FAFAFB] rounded-[6px] border border-[#ECEEF2] flex items-center justify-between">
+          <div className="p-4 bg-surface-subtle rounded-[6px] border border-separator flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <span className="font-mono font-[600] text-[16px] text-[#262626]">
+              <span className="font-mono font-semibold text-body-large text-emphasis">
                 {selectedConfig.id}
               </span>
               <div className="flex items-center gap-1.5">
                 {selectedConfig.dataTypes?.map((t) => (
                   <span
                     key={t}
-                    className="inline-flex items-center h-[24px] px-[8px] rounded-[4px] text-[12px] font-[500] bg-[#EEF3FF] text-[#4C63FF] border border-[#CCD8FF]"
+                    className="ui-status inline-flex items-center h-[24px] px-[8px] rounded-[4px] text-caption font-semibold bg-brand-subtle text-brand border border-info-outline"
                   >
                     {t}
                   </span>
                 ))}
               </div>
               <span
-                className={`text-[12px] px-2 py-0.5 rounded-[4px] font-medium ${
+                className={`text-caption px-2 py-0.5 rounded-[4px] font-semibold ${
                   selectedConfig.status === '启用'
-                    ? 'bg-[#E8FAF5] text-[#109E89]'
-                    : 'bg-[#F5F5F5] text-[#8C8C8C]'
+                    ? 'bg-success-subtle text-status-success'
+                    : 'bg-surface-muted text-muted'
                 }`}
               >
                 {selectedConfig.status}
               </span>
             </div>
-            <div className="text-[14px] text-[#8C8C8C]">
-              版本号: <span className="font-mono text-[#262626] font-medium">{selectedConfig.version}</span>
+            <div className="text-body text-muted">
+              版本号: <span className="font-mono text-emphasis font-semibold">{selectedConfig.version}</span>
               <span className="mx-2">|</span>
-              操作人: <span className="text-[#262626] font-medium">{selectedConfig.operator}</span>
+              操作人: <span className="text-emphasis font-semibold">{selectedConfig.operator}</span>
               <span className="mx-2">|</span>
-              更新时间: <span className="font-mono text-[#595959]">{selectedConfig.updateTime}</span>
+              更新时间: <span className="font-mono text-copy">{selectedConfig.updateTime}</span>
             </div>
           </div>
 
           {/* Applied Nodes */}
           <div>
-            <div className="text-[16px] font-[600] text-[#262626] mb-2.5 flex items-center gap-2">
-              <span className="w-1.5 h-4 bg-[#4C63FF] rounded-xs"></span>
+            <div className="text-body-large font-semibold text-emphasis mb-2.5 flex items-center gap-2">
+              <span className="w-1.5 h-4 bg-brand rounded-xs"></span>
               应用业务节点清单 ({selectedConfig.appliedNodes?.length || 0})
             </div>
-            <div className="flex flex-wrap gap-2 p-3.5 bg-[#F7F8FA] rounded-[6px] border border-[#ECEEF2]">
+            <div className="flex flex-wrap gap-2 p-3.5 bg-navigation rounded-[6px] border border-separator">
               {selectedConfig.appliedNodes?.map((n) => (
                 <span
                   key={n}
-                  className="inline-flex items-center gap-1.5 text-[14px] px-3 py-1 rounded-[4px] bg-white border border-[#D9DDE5] text-[#262626] font-medium shadow-xs"
+                  className="inline-flex items-center gap-1.5 text-body px-3 py-1 rounded-[4px] bg-white border border-outline text-emphasis font-semibold shadow-xs"
                 >
-                  <span className="w-2 h-2 rounded-full bg-[#13BFA6]"></span>
+                  <span className="w-2 h-2 rounded-full bg-status-success"></span>
                   {n}
                 </span>
               ))}
@@ -1230,41 +1237,41 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
           {/* Resource Constraints Table */}
           {isResource && selectedConfig.resourceConstraints && (
             <div>
-              <div className="text-[16px] font-[600] text-[#262626] mb-2.5 flex items-center gap-2">
-                <span className="w-1.5 h-4 bg-[#1677FF] rounded-xs"></span>
+              <div className="text-body-large font-semibold text-emphasis mb-2.5 flex items-center gap-2">
+                <span className="w-1.5 h-4 bg-status-info rounded-xs"></span>
                 数据资源边界约束与异常行为策略联动
               </div>
-              <div className="border border-[#ECEEF2] rounded-[6px] min-w-0">
-                <TableScroll columns={3}><table className="w-full text-left text-[14px] border-collapse">
+              <div className="border border-separator rounded-[6px] min-w-0">
+                <TableScroll columns={3}><table className="w-full text-left text-body border-collapse">
                   <thead>
-                    <tr className="bg-[#FAFAFB] border-b border-[#ECEEF2] text-[#595959] h-[40px] text-[14px] font-[500]">
+                    <tr className="bg-surface-subtle border-b border-separator text-copy h-[40px] text-body font-semibold">
                       <th className="px-4 py-2 w-[200px]">约束规则项</th>
                       <th className="px-4 py-2">核准约束配置</th>
                       <th className="px-4 py-2 w-[180px]">触发异常处置策略</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ECEEF2]">
+                  <tbody className="divide-y divide-separator">
                     <tr>
-                      <td className="px-4 py-3 font-medium text-[#262626]">资源共享范围</td>
-                      <td className="px-4 py-3 text-[#595959]">{selectedConfig.resourceConstraints.shareScope.join('、')}</td>
+                      <td className="px-4 py-3 font-semibold text-emphasis">资源共享范围</td>
+                      <td className="px-4 py-3 text-copy">{selectedConfig.resourceConstraints.shareScope.join('、')}</td>
                       <td className="px-4 py-3">{renderExceptionPolicyTag(selectedConfig.resourceConstraints.shareScopeAction)}</td>
                     </tr>
                     <tr>
-                      <td className="px-4 py-3 font-medium text-[#262626]">资源申请类型限制</td>
-                      <td className="px-4 py-3 text-[#595959]">{selectedConfig.resourceConstraints.applyTypeLimit.join('、')}</td>
+                      <td className="px-4 py-3 font-semibold text-emphasis">资源申请类型限制</td>
+                      <td className="px-4 py-3 text-copy">{selectedConfig.resourceConstraints.applyTypeLimit.join('、')}</td>
                       <td className="px-4 py-3">{renderExceptionPolicyTag(selectedConfig.resourceConstraints.applyTypeLimitAction)}</td>
                     </tr>
                     <tr>
-                      <td className="px-4 py-3 font-medium text-[#262626]">资源申请主体权限</td>
-                      <td className="px-4 py-3 text-[#595959]">{selectedConfig.resourceConstraints.subjectPermission.join('、')}</td>
+                      <td className="px-4 py-3 font-semibold text-emphasis">资源申请主体权限</td>
+                      <td className="px-4 py-3 text-copy">{selectedConfig.resourceConstraints.subjectPermission.join('、')}</td>
                       <td className="px-4 py-3">{renderExceptionPolicyTag(selectedConfig.resourceConstraints.subjectPermissionAction)}</td>
                     </tr>
                     <tr>
-                      <td className="px-4 py-3 font-medium text-[#262626]">资源申请地域限制</td>
+                      <td className="px-4 py-3 font-semibold text-emphasis">资源申请地域限制</td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1.5">
                           {selectedConfig.resourceConstraints.regionLimit.map((r) => (
-                            <span key={r} className="text-[12px] px-2 py-0.5 rounded-[4px] bg-[#EEF3FF] text-[#4C63FF]">
+                            <span key={r} className="text-caption px-2 py-0.5 rounded-[4px] bg-brand-subtle text-brand">
                               {r}
                             </span>
                           ))}
@@ -1273,8 +1280,8 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                       <td className="px-4 py-3">{renderExceptionPolicyTag(selectedConfig.resourceConstraints.regionLimitAction)}</td>
                     </tr>
                     <tr>
-                      <td className="px-4 py-3 font-medium text-[#262626]">资源使用期限限制</td>
-                      <td className="px-4 py-3 text-[#595959]">{selectedConfig.resourceConstraints.usagePeriodLimit}</td>
+                      <td className="px-4 py-3 font-semibold text-emphasis">资源使用期限限制</td>
+                      <td className="px-4 py-3 text-copy">{selectedConfig.resourceConstraints.usagePeriodLimit}</td>
                       <td className="px-4 py-3">{renderExceptionPolicyTag(selectedConfig.resourceConstraints.usagePeriodLimitAction)}</td>
                     </tr>
                   </tbody>
@@ -1286,33 +1293,33 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
           {/* Product Constraints Table */}
           {isProduct && selectedConfig.productConstraints && (
             <div>
-              <div className="text-[16px] font-[600] text-[#262626] mb-2.5 flex items-center gap-2">
-                <span className="w-1.5 h-4 bg-[#4C63FF] rounded-xs"></span>
+              <div className="text-body-large font-semibold text-emphasis mb-2.5 flex items-center gap-2">
+                <span className="w-1.5 h-4 bg-brand rounded-xs"></span>
                 数据产品边界约束与异常行为策略联动
               </div>
-              <div className="border border-[#ECEEF2] rounded-[6px] min-w-0">
-                <TableScroll columns={3}><table className="w-full text-left text-[14px] border-collapse">
+              <div className="border border-separator rounded-[6px] min-w-0">
+                <TableScroll columns={3}><table className="w-full text-left text-body border-collapse">
                   <thead>
-                    <tr className="bg-[#FAFAFB] border-b border-[#ECEEF2] text-[#595959] h-[40px] text-[14px] font-[500]">
+                    <tr className="bg-surface-subtle border-b border-separator text-copy h-[40px] text-body font-semibold">
                       <th className="px-4 py-2 w-[200px]">约束规则项</th>
                       <th className="px-4 py-2">核准约束配置</th>
                       <th className="px-4 py-2 w-[180px]">触发异常处置策略</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ECEEF2]">
+                  <tbody className="divide-y divide-separator">
                     <tr>
-                      <td className="px-4 py-3 font-medium text-[#262626]">产品订阅范围</td>
-                      <td className="px-4 py-3 text-[#595959]">{selectedConfig.productConstraints.subscriptionScope}</td>
+                      <td className="px-4 py-3 font-semibold text-emphasis">产品订阅范围</td>
+                      <td className="px-4 py-3 text-copy">{selectedConfig.productConstraints.subscriptionScope}</td>
                       <td className="px-4 py-3">{renderExceptionPolicyTag(selectedConfig.productConstraints.subscriptionScopeAction)}</td>
                     </tr>
                     <tr>
-                      <td className="px-4 py-3 font-medium text-[#262626]">数据交付行为限制</td>
-                      <td className="px-4 py-3 text-[#595959]">{selectedConfig.productConstraints.deliveryBehaviorLimit.join('、')}</td>
+                      <td className="px-4 py-3 font-semibold text-emphasis">数据交付行为限制</td>
+                      <td className="px-4 py-3 text-copy">{selectedConfig.productConstraints.deliveryBehaviorLimit.join('、')}</td>
                       <td className="px-4 py-3">{renderExceptionPolicyTag(selectedConfig.productConstraints.deliveryBehaviorLimitAction)}</td>
                     </tr>
                     <tr>
-                      <td className="px-4 py-3 font-medium text-[#262626]">数据传输行为限制</td>
-                      <td className="px-4 py-3 text-[#595959]">{selectedConfig.productConstraints.transmissionBehaviorLimit}</td>
+                      <td className="px-4 py-3 font-semibold text-emphasis">数据传输行为限制</td>
+                      <td className="px-4 py-3 text-copy">{selectedConfig.productConstraints.transmissionBehaviorLimit}</td>
                       <td className="px-4 py-3">{renderExceptionPolicyTag(selectedConfig.productConstraints.transmissionBehaviorLimitAction)}</td>
                     </tr>
                   </tbody>
@@ -1323,9 +1330,9 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
 
           {/* Remark */}
           {selectedConfig.remark && (
-            <div className="p-3.5 bg-[#F7F8FA] rounded-[6px] border border-[#ECEEF2]">
-              <div className="text-[12px] text-[#8C8C8C] mb-1">备注说明</div>
-              <div className="text-[14px] text-[#595959] leading-[22px]">{selectedConfig.remark}</div>
+            <div className="p-3.5 bg-navigation rounded-[6px] border border-separator">
+              <div className="text-caption text-muted mb-1">备注说明</div>
+              <div className="text-body text-copy leading-[22px]">{selectedConfig.remark}</div>
             </div>
           )}
         </div>
@@ -1338,78 +1345,66 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
   // ----------------------------------------------------
   return (
     <div className="space-y-[16px]">
+      <div className="content-card ui-page-heading">
       {/* Global Page Header (No '新增' button here; placed in config tab per Requirement 5) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[#ECEEF2] gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <div className="text-[12px] text-[#8C8C8C] mb-1">
+          <div className="text-caption text-muted mb-1">
             数据合规验证管理 / 数据范围边界管控
           </div>
-          <h2 className="text-[20px] font-[600] leading-[28px] text-[#262626]">
+          <h2 className="text-page-title font-semibold leading-[28px] text-emphasis">
             数据范围边界管控中心
           </h2>
         </div>
       </div>
 
       {/* Main Underline Tabs Header */}
-      <div className="border-b border-[#ECEEF2] flex items-center gap-[32px]">
+      <div className="ui-tabs" role="tablist">
         <button
+          role="tab" aria-selected={mainTab === 'config'}
           onClick={() => setMainTab('config')}
-          className={`h-[44px] text-[14px] leading-[22px] font-[500] flex items-center border-b-2 transition-all cursor-pointer ${
+          className={`h-[44px] text-body leading-[22px] font-semibold flex items-center border-b-2 transition-all cursor-pointer ${
             mainTab === 'config'
-              ? 'border-[#4C63FF] text-[#4C63FF]'
-              : 'border-transparent text-[#595959] hover:text-[#262626]'
+              ? 'border-brand text-brand'
+              : 'border-transparent text-copy hover:text-emphasis'
           }`}
         >
           <span>数据分类分级配置</span>
         </button>
         <button
+          role="tab" aria-selected={mainTab === 'log'}
           onClick={() => setMainTab('log')}
-          className={`h-[44px] text-[14px] leading-[22px] font-[500] flex items-center border-b-2 transition-all cursor-pointer ${
+          className={`h-[44px] text-body leading-[22px] font-semibold flex items-center border-b-2 transition-all cursor-pointer ${
             mainTab === 'log'
-              ? 'border-[#4C63FF] text-[#4C63FF]'
-              : 'border-transparent text-[#595959] hover:text-[#262626]'
+              ? 'border-brand text-brand'
+              : 'border-transparent text-copy hover:text-emphasis'
           }`}
         >
           <span>数据传输合规检查日志</span>
         </button>
       </div>
 
+      </div>
       {/* ==================================================== */}
       {/* TAB 1: 数据分类分级配置                              */}
       {/* ==================================================== */}
       {mainTab === 'config' && (
         <div className="space-y-[16px]">
           {/* Action & Filter Bar (Requirement 5: Add button is placed here!) */}
-          <div className="content-card flex flex-wrap items-center justify-between gap-[16px]">
-            <div className="flex flex-wrap items-center gap-[24px]">
-              <div className="flex items-center gap-[12px]">
-                <span className="text-[14px] text-[#595959] shrink-0 font-[400] w-[80px]">
-                  策略检索：
-                </span>
-                <div className="relative w-[260px]">
-                  <Search className="w-4 h-4 text-[#8C8C8C] absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
+          <div className="content-card ui-filter-card"><SearchPanel label="数据分类分级配置筛选" onSearch={()=>{configFilters.search();setConfigPage(1);}} onReset={()=>{setConfigSearch('');setNodeFilter('全部');setStatusFilter('全部');configFilters.reset();setConfigPage(1);}} ><SearchField label="策略检索"><input
                     type="text"
                     placeholder="检索策略名称或策略编号..."
                     value={configSearch}
                     onChange={(e) => {
                       setConfigSearch(e.target.value);
-                      setConfigPage(1);
+
                     }}
                     className="input-control pl-9"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-[12px]">
-                <span className="text-[14px] text-[#595959] shrink-0 font-[400]">
-                  业务节点：
-                </span>
-                <select
+                  /></SearchField><SearchField label="业务节点"><select
                   value={nodeFilter}
                   onChange={(e) => {
                     setNodeFilter(e.target.value);
-                    setConfigPage(1);
+
                   }}
                   className="input-control w-[200px]"
                 >
@@ -1417,45 +1412,32 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                   {ALL_BUSINESS_NODES.map((n) => (
                     <option key={n} value={n}>{n}</option>
                   ))}
-                </select>
-              </div>
-
-              <div className="flex items-center gap-[12px]">
-                <span className="text-[14px] text-[#595959] shrink-0 font-[400]">
-                  规则状态：
-                </span>
-                <select
+                </select></SearchField><SearchField label="规则状态"><select
                   value={statusFilter}
                   onChange={(e) => {
                     setStatusFilter(e.target.value);
-                    setConfigPage(1);
+
                   }}
                   className="input-control w-[120px]"
                 >
                   <option value="全部">全部状态</option>
                   <option value="启用">已启用</option>
                   <option value="停用">已停用</option>
-                </select>
-              </div>
-            </div>
+                </select></SearchField></SearchPanel></div>
 
-            {/* Requirement 5: 新增边界管控规则按钮属于”数据分类分级配置“模块下 */}
-            <button
+          {/* Table Container (Requirement 3: 严格展示指定7个字段) */}
+          {/* 策略编号、分级分类策略名称、应用业务节点、状态（支持直接启用、停用）、操作人、更新时间、操作 */}
+          <div className="content-card ui-list-card space-y-4"><div className="ui-list-toolbar"><button
               onClick={handleOpenAddPage}
               className="btn-primary"
             >
               <Plus className="w-4 h-4" />
               <span>新增边界管控规则</span>
-            </button>
-          </div>
-
-          {/* Table Container (Requirement 3: 严格展示指定7个字段) */}
-          {/* 策略编号、分级分类策略名称、应用业务节点、状态（支持直接启用、停用）、操作人、更新时间、操作 */}
-          <div className="content-card p-0 overflow-hidden">
+            </button></div>
             <div className="min-w-0">
-              <TableScroll columns={7}><table className="w-full text-left border-collapse text-[14px] leading-[22px]">
+              <TableScroll columns={7}><table className="w-full text-left border-collapse text-body leading-[22px]">
                 <thead>
-                  <tr className="h-[48px] bg-[#FAFAFB] border-b border-[#ECEEF2] text-[#595959] font-[500]">
+                  <tr className="h-[48px] bg-surface-subtle border-b border-separator text-copy font-semibold">
                     <th className="px-[16px] w-[130px]">策略编号</th>
                     <th className="px-[16px]">分级分类策略名称</th>
                     <th className="px-[16px]">应用业务节点</th>
@@ -1465,10 +1447,10 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                     <th className="px-[16px] text-right w-[160px]">操作</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ECEEF2]">
+                <tbody className="divide-y divide-separator">
                   {pagedConfigs.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="h-[180px] text-center text-[#8C8C8C]">
+                      <td colSpan={7} className="h-[180px] text-center text-muted">
                         暂无匹配的数据分类分级边界管控策略
                       </td>
                     </tr>
@@ -1479,26 +1461,26 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                       return (
                         <tr
                           key={item.id}
-                          className="h-[52px] hover:bg-[#F7F9FF] transition-colors"
+                          className="h-[52px] hover:bg-brand-subtle transition-colors"
                         >
                           {/* 1. 策略编号 */}
-                          <td className="px-[16px] font-mono text-[#595959] text-[14px]">
+                          <td className="px-[16px] font-mono text-copy text-body">
                             {item.id}
                           </td>
 
                           {/* 2. 分级分类策略名称 */}
-                          <td className="px-[16px] font-[500] text-[#262626]">
+                          <td className="px-[16px] font-semibold text-emphasis">
                             {item.policyName}
                           </td>
 
                           {/* 3. 应用业务节点 */}
-                          <td className="px-[16px] text-[#262626] text-[14px] max-w-[280px]">
+                          <td className="px-[16px] text-emphasis text-body max-w-[280px]">
                             {nodes.length > 0 ? (
                               <span title={nodes.join('、')} className="line-clamp-2">
                                 {nodes.join('、')}
                               </span>
                             ) : (
-                              <span className="text-[#8C8C8C] text-[12px]">未绑定</span>
+                              <span className="text-muted text-caption">未绑定</span>
                             )}
                           </td>
 
@@ -1507,16 +1489,16 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                             <button
                               type="button"
                               onClick={() => handleToggleStatus(item)}
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] text-[12px] font-medium transition-colors cursor-pointer ${
+                              className={`ui-status inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] text-caption font-semibold transition-colors cursor-pointer ${
                                 item.status === '启用'
-                                  ? 'bg-[#E8FAF5] text-[#109E89] hover:bg-[#D2F5EC]'
-                                  : 'bg-[#F5F5F5] text-[#8C8C8C] hover:bg-[#EBEBEB]'
+                                  ? 'bg-success-subtle text-status-success hover:bg-success-subtle'
+                                  : 'bg-surface-muted text-muted hover:bg-separator'
                               }`}
                               title="点击切换启用/停用"
                             >
                               <span
                                 className={`w-1.5 h-1.5 rounded-full ${
-                                  item.status === '启用' ? 'bg-[#13BFA6]' : 'bg-[#BFBFBF]'
+                                  item.status === '启用' ? 'bg-status-success' : 'bg-disabled'
                                 }`}
                               />
                               {item.status}
@@ -1524,12 +1506,12 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                           </td>
 
                           {/* 5. 操作人 */}
-                          <td className="px-[16px] text-[#595959] text-[14px]">
+                          <td className="px-[16px] text-copy text-body">
                             {item.operator}
                           </td>
 
                           {/* 6. 更新时间 */}
-                          <td className="px-[16px] font-mono tabular-nums text-[14px] text-[#8C8C8C]">
+                          <td className="px-[16px] font-mono tabular-nums text-body text-muted">
                             {item.updateTime}
                           </td>
 
@@ -1570,7 +1552,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
             </div>
 
             {/* Pagination */}
-            <div className="p-4 border-t border-[#ECEEF2]">
+            <div className="ui-list-pagination">
               <Pagination
                 currentPage={configPage}
                 totalItems={filteredConfigs.length}
@@ -1588,31 +1570,31 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
       {mainTab === 'log' && (
         <div className="space-y-[16px]">
           {/* Sub-Tabs: 数据资源使用合规记录 vs 数据产品交付合规记录 */}
-          <div className="flex items-center gap-2 p-1 bg-[#FAFAFB] border border-[#ECEEF2] rounded-[6px] w-fit">
+          <div className="content-card ui-tabs ui-tabs-card" role="tablist">
             <button
-              type="button"
+              type="button" role="tab" aria-selected={logSubTab === 'resource'}
               onClick={() => {
                 setLogSubTab('resource');
                 setResourcePage(1);
               }}
-              className={`h-[32px] px-4 text-[14px] font-[500] rounded-[4px] transition-all cursor-pointer flex items-center ${
+              className={`h-[32px] px-4 text-body font-semibold rounded-[4px] transition-all cursor-pointer flex items-center ${
                 logSubTab === 'resource'
-                  ? 'bg-white text-[#4C63FF] shadow-xs font-[600]'
-                  : 'text-[#595959] hover:text-[#262626]'
+                  ? 'bg-white text-brand shadow-xs font-semibold'
+                  : 'text-copy hover:text-emphasis'
               }`}
             >
               <span>数据资源使用合规记录</span>
             </button>
             <button
-              type="button"
+              type="button" role="tab" aria-selected={logSubTab === 'product'}
               onClick={() => {
                 setLogSubTab('product');
                 setProductPage(1);
               }}
-              className={`h-[32px] px-4 text-[14px] font-[500] rounded-[4px] transition-all cursor-pointer flex items-center ${
+              className={`h-[32px] px-4 text-body font-semibold rounded-[4px] transition-all cursor-pointer flex items-center ${
                 logSubTab === 'product'
-                  ? 'bg-white text-[#4C63FF] shadow-xs font-[600]'
-                  : 'text-[#595959] hover:text-[#262626]'
+                  ? 'bg-white text-brand shadow-xs font-semibold'
+                  : 'text-copy hover:text-emphasis'
               }`}
             >
               <span>数据产品交付合规记录</span>
@@ -1624,35 +1606,20 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
           {logSubTab === 'resource' && (
             <div className="space-y-[16px]">
               {/* Search Filter Bar */}
-              <div className="content-card flex flex-wrap items-center gap-[24px]">
-                <div className="flex items-center gap-[12px]">
-                  <span className="text-[14px] text-[#595959] shrink-0 font-[400] w-[80px]">
-                    日志检索：
-                  </span>
-                  <div className="relative w-[260px]">
-                    <Search className="w-4 h-4 text-[#8C8C8C] absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
+              <div className="content-card ui-filter-card"><SearchPanel label="日志检索筛选" onSearch={()=>{resourceFilters.search();setResourcePage(1);}} onReset={()=>{setResourceSearch('');setResourceTypeFilter('全部');setResourceActionFilter('全部');resourceFilters.reset();setResourcePage(1);}} ><SearchField label="日志检索"><input
                       type="text"
                       placeholder="检索流水号、资源名称或订单号..."
                       value={resourceSearch}
                       onChange={(e) => {
                         setResourceSearch(e.target.value);
-                        setResourcePage(1);
+
                       }}
                       className="input-control pl-9"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-[12px]">
-                  <span className="text-[14px] text-[#595959] shrink-0 font-[400]">
-                    检查类型：
-                  </span>
-                  <select
+                    /></SearchField><SearchField label="检查类型"><select
                     value={resourceTypeFilter}
                     onChange={(e) => {
                       setResourceTypeFilter(e.target.value);
-                      setResourcePage(1);
+
                     }}
                     className="input-control w-[190px]"
                   >
@@ -1662,18 +1629,11 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                     <option value="资源申请主体权限核验">资源申请主体权限核验</option>
                     <option value="资源申请地域限制核验">资源申请地域限制核验</option>
                     <option value="资源使用期限限制核验">资源使用期限限制核验</option>
-                  </select>
-                </div>
-
-                <div className="flex items-center gap-[12px]">
-                  <span className="text-[14px] text-[#595959] shrink-0 font-[400]">
-                    异常处置：
-                  </span>
-                  <select
+                  </select></SearchField><SearchField label="处置动作"><select
                     value={resourceActionFilter}
                     onChange={(e) => {
                       setResourceActionFilter(e.target.value);
-                      setResourcePage(1);
+
                     }}
                     className="input-control w-[130px]"
                   >
@@ -1682,20 +1642,14 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                     <option value="阻断传输">阻断传输</option>
                     <option value="冻结主体账号">冻结主体账号</option>
                     <option value="告警通知">告警通知</option>
-                  </select>
-                </div>
-
-                <div className="ml-auto text-[14px] text-[#8C8C8C]">
-                  共抓取到 <span className="text-[#4C63FF] font-[600] tabular-nums">{filteredResourceLogs.length}</span> 条资源使用审计日志
-                </div>
-              </div>
+                  </select></SearchField></SearchPanel></div>
 
               {/* Resource Logs Table */}
-              <div className="content-card p-0 overflow-hidden">
+              <div className="content-card ui-list-card space-y-4">
                 <div className="min-w-0">
-                  <TableScroll columns={9}><table className="w-full text-left border-collapse text-[14px] leading-[22px]">
+                  <TableScroll columns={9}><table className="w-full text-left border-collapse text-body leading-[22px]">
                     <thead>
-                      <tr className="h-[48px] bg-[#FAFAFB] border-b border-[#ECEEF2] text-[#595959] font-[500]">
+                      <tr className="h-[48px] bg-surface-subtle border-b border-separator text-copy font-semibold">
                         <th className="px-[16px] w-[140px]">日志流水号</th>
                         <th className="px-[12px] w-[160px]">检查时间</th>
                         <th className="px-[12px]">关联数据分类分级策略名称</th>
@@ -1707,10 +1661,10 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                         <th className="px-[16px] text-right w-[100px]">操作</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#ECEEF2]">
+                    <tbody className="divide-y divide-separator">
                       {pagedResourceLogs.length === 0 ? (
                         <tr>
-                          <td colSpan={9} className="h-[180px] text-center text-[#8C8C8C]">
+                          <td colSpan={9} className="h-[180px] text-center text-muted">
                             暂无符合条件的数据资源使用合规记录
                           </td>
                         </tr>
@@ -1718,27 +1672,27 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                         pagedResourceLogs.map((log) => (
                           <tr
                             key={log.id}
-                            className="h-[52px] hover:bg-[#F7F9FF] transition-colors"
+                            className="h-[52px] hover:bg-brand-subtle transition-colors"
                           >
-                            <td className="px-[16px] font-mono text-[14px] text-[#262626]">
+                            <td className="px-[16px] font-mono text-body text-emphasis">
                               {log.id}
                             </td>
-                            <td className="px-[12px] font-mono tabular-nums text-[14px] text-[#8C8C8C]">
+                            <td className="px-[12px] font-mono tabular-nums text-body text-muted">
                               {log.checkTime}
                             </td>
-                            <td className="px-[12px] max-w-[200px] truncate text-[#262626] font-medium" title={log.matchedPolicyName}>
+                            <td className="px-[12px] max-w-[200px] truncate text-emphasis font-semibold" title={log.matchedPolicyName}>
                               {log.matchedPolicyName}
                             </td>
-                            <td className="px-[12px] text-[#595959]">
+                            <td className="px-[12px] text-copy">
                               {log.checkType}
                             </td>
-                            <td className="px-[12px] text-[#262626]">
+                            <td className="px-[12px] text-emphasis">
                               {log.resourceName}
                             </td>
-                            <td className="px-[12px] font-mono text-[14px] text-[#595959]">
+                            <td className="px-[12px] font-mono text-body text-copy">
                               {log.orderNo}
                             </td>
-                            <td className="px-[12px] text-[#595959] text-[14px]">
+                            <td className="px-[12px] text-copy text-body">
                               {log.reportPlatform}
                             </td>
                             <td className="px-[12px]">
@@ -1764,7 +1718,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                 </div>
 
                 {/* Pagination */}
-                <div className="p-4 border-t border-[#ECEEF2]">
+                <div className="ui-list-pagination">
                   <Pagination
                     currentPage={resourcePage}
                     totalItems={filteredResourceLogs.length}
@@ -1781,35 +1735,20 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
           {logSubTab === 'product' && (
             <div className="space-y-[16px]">
               {/* Search Filter Bar */}
-              <div className="content-card flex flex-wrap items-center gap-[24px]">
-                <div className="flex items-center gap-[12px]">
-                  <span className="text-[14px] text-[#595959] shrink-0 font-[400] w-[80px]">
-                    日志检索：
-                  </span>
-                  <div className="relative w-[260px]">
-                    <Search className="w-4 h-4 text-[#8C8C8C] absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
+              <div className="content-card ui-filter-card"><SearchPanel label="日志检索筛选" onSearch={()=>{productFilters.search();setProductPage(1);}} onReset={()=>{setProductSearch('');setProductTypeFilter('全部');setProductActionFilter('全部');productFilters.reset();setProductPage(1);}} ><SearchField label="日志检索"><input
                       type="text"
                       placeholder="检索流水号、产品名称或订单号..."
                       value={productSearch}
                       onChange={(e) => {
                         setProductSearch(e.target.value);
-                        setProductPage(1);
+
                       }}
                       className="input-control pl-9"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-[12px]">
-                  <span className="text-[14px] text-[#595959] shrink-0 font-[400]">
-                    检查类型：
-                  </span>
-                  <select
+                    /></SearchField><SearchField label="检查类型"><select
                     value={productTypeFilter}
                     onChange={(e) => {
                       setProductTypeFilter(e.target.value);
-                      setProductPage(1);
+
                     }}
                     className="input-control w-[190px]"
                   >
@@ -1817,18 +1756,11 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                     <option value="产品订阅范围核验">产品订阅范围核验</option>
                     <option value="数据交付行为限制核验">数据交付行为限制核验</option>
                     <option value="数据传输行为限制核验">数据传输行为限制核验</option>
-                  </select>
-                </div>
-
-                <div className="flex items-center gap-[12px]">
-                  <span className="text-[14px] text-[#595959] shrink-0 font-[400]">
-                    异常处置：
-                  </span>
-                  <select
+                  </select></SearchField><SearchField label="处置动作"><select
                     value={productActionFilter}
                     onChange={(e) => {
                       setProductActionFilter(e.target.value);
-                      setProductPage(1);
+
                     }}
                     className="input-control w-[130px]"
                   >
@@ -1837,20 +1769,14 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                     <option value="阻断传输">阻断传输</option>
                     <option value="冻结主体账号">冻结主体账号</option>
                     <option value="告警通知">告警通知</option>
-                  </select>
-                </div>
-
-                <div className="ml-auto text-[14px] text-[#8C8C8C]">
-                  共抓取到 <span className="text-[#4C63FF] font-[600] tabular-nums">{filteredProductLogs.length}</span> 条产品交付审计日志
-                </div>
-              </div>
+                  </select></SearchField></SearchPanel></div>
 
               {/* Product Logs Table */}
-              <div className="content-card p-0 overflow-hidden">
+              <div className="content-card ui-list-card space-y-4">
                 <div className="min-w-0">
-                  <TableScroll columns={9}><table className="w-full text-left border-collapse text-[14px] leading-[22px]">
+                  <TableScroll columns={9}><table className="w-full text-left border-collapse text-body leading-[22px]">
                     <thead>
-                      <tr className="h-[48px] bg-[#FAFAFB] border-b border-[#ECEEF2] text-[#595959] font-[500]">
+                      <tr className="h-[48px] bg-surface-subtle border-b border-separator text-copy font-semibold">
                         <th className="px-[16px] w-[140px]">日志流水号</th>
                         <th className="px-[12px] w-[160px]">检查时间</th>
                         <th className="px-[12px]">关联数据分类分级策略名称</th>
@@ -1862,10 +1788,10 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                         <th className="px-[16px] text-right w-[100px]">操作</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#ECEEF2]">
+                    <tbody className="divide-y divide-separator">
                       {pagedProductLogs.length === 0 ? (
                         <tr>
-                          <td colSpan={9} className="h-[180px] text-center text-[#8C8C8C]">
+                          <td colSpan={9} className="h-[180px] text-center text-muted">
                             暂无符合条件的数据产品交付合规记录
                           </td>
                         </tr>
@@ -1873,27 +1799,27 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                         pagedProductLogs.map((log) => (
                           <tr
                             key={log.id}
-                            className="h-[52px] hover:bg-[#F7F9FF] transition-colors"
+                            className="h-[52px] hover:bg-brand-subtle transition-colors"
                           >
-                            <td className="px-[16px] font-mono text-[14px] text-[#262626]">
+                            <td className="px-[16px] font-mono text-body text-emphasis">
                               {log.id}
                             </td>
-                            <td className="px-[12px] font-mono tabular-nums text-[14px] text-[#8C8C8C]">
+                            <td className="px-[12px] font-mono tabular-nums text-body text-muted">
                               {log.checkTime}
                             </td>
-                            <td className="px-[12px] max-w-[200px] truncate text-[#262626] font-medium" title={log.matchedPolicyName}>
+                            <td className="px-[12px] max-w-[200px] truncate text-emphasis font-semibold" title={log.matchedPolicyName}>
                               {log.matchedPolicyName}
                             </td>
-                            <td className="px-[12px] text-[#595959]">
+                            <td className="px-[12px] text-copy">
                               {log.checkType}
                             </td>
-                            <td className="px-[12px] text-[#262626]">
+                            <td className="px-[12px] text-emphasis">
                               {log.productName}
                             </td>
-                            <td className="px-[12px] font-mono text-[14px] text-[#595959]">
+                            <td className="px-[12px] font-mono text-body text-copy">
                               {log.orderNo}
                             </td>
-                            <td className="px-[12px] text-[#595959] text-[14px]">
+                            <td className="px-[12px] text-copy text-body">
                               {log.reportPlatform}
                             </td>
                             <td className="px-[12px]">
@@ -1919,7 +1845,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                 </div>
 
                 {/* Pagination */}
-                <div className="p-4 border-t border-[#ECEEF2]">
+                <div className="ui-list-pagination">
                   <Pagination
                     currentPage={productPage}
                     totalItems={filteredProductLogs.length}
@@ -1947,54 +1873,54 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
         maxWidth="3xl"
       >
         {selectedResourceLog && (
-          <div className="space-y-[16px] text-[14px]">
+          <div className="space-y-[16px] text-body">
             {/* Header info */}
-            <div className="p-4 bg-[#FAFAFB] rounded-[6px] border border-[#ECEEF2] flex items-center justify-between">
+            <div className="p-4 bg-surface-subtle rounded-[6px] border border-separator flex items-center justify-between">
               <div>
-                <div className="text-[12px] text-[#8C8C8C]">日志流水号</div>
-                <div className="font-mono font-[600] text-[16px] text-[#262626]">
+                <div className="text-caption text-muted">日志流水号</div>
+                <div className="font-mono font-semibold text-body-large text-emphasis">
                   {selectedResourceLog.id}
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-[14px] text-[#595959] font-mono">{selectedResourceLog.checkTime}</span>
+                <span className="text-body text-copy font-mono">{selectedResourceLog.checkTime}</span>
                 {renderExceptionPolicyTag(selectedResourceLog.actionTaken)}
               </div>
             </div>
 
             {/* Grid Attributes */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 bg-white rounded-[4px] border border-[#ECEEF2]">
-                <div className="text-[12px] text-[#8C8C8C] mb-1">关联数据资源名称</div>
-                <div className="font-[600] text-[#262626]">{selectedResourceLog.resourceName}</div>
+              <div className="p-3 bg-white rounded-[4px] border border-separator">
+                <div className="text-caption text-muted mb-1">关联数据资源名称</div>
+                <div className="font-semibold text-emphasis">{selectedResourceLog.resourceName}</div>
               </div>
-              <div className="p-3 bg-white rounded-[4px] border border-[#ECEEF2]">
-                <div className="text-[12px] text-[#8C8C8C] mb-1">关联订单编号</div>
-                <div className="font-mono text-[#4C63FF] font-medium">{selectedResourceLog.orderNo}</div>
+              <div className="p-3 bg-white rounded-[4px] border border-separator">
+                <div className="text-caption text-muted mb-1">关联订单编号</div>
+                <div className="font-mono text-brand font-semibold">{selectedResourceLog.orderNo}</div>
               </div>
-              <div className="p-3 bg-white rounded-[4px] border border-[#ECEEF2]">
-                <div className="text-[12px] text-[#8C8C8C] mb-1">关联分类分级策略名称</div>
-                <div className="text-[#262626] font-medium">{selectedResourceLog.matchedPolicyName}</div>
+              <div className="p-3 bg-white rounded-[4px] border border-separator">
+                <div className="text-caption text-muted mb-1">关联分类分级策略名称</div>
+                <div className="text-emphasis font-semibold">{selectedResourceLog.matchedPolicyName}</div>
               </div>
-              <div className="p-3 bg-white rounded-[4px] border border-[#ECEEF2]">
-                <div className="text-[12px] text-[#8C8C8C] mb-1">检查类型</div>
-                <div className="text-[#1677FF] font-medium">{selectedResourceLog.checkType}</div>
+              <div className="p-3 bg-white rounded-[4px] border border-separator">
+                <div className="text-caption text-muted mb-1">检查类型</div>
+                <div className="text-status-info font-semibold">{selectedResourceLog.checkType}</div>
               </div>
             </div>
 
             {/* Report Platform & Link */}
-            <div className="p-3 bg-[#F7F8FA] rounded-[6px] border border-[#ECEEF2] space-y-2">
-              <div className="flex items-center justify-between text-[14px]">
-                <span className="text-[#8C8C8C]">上报监管平台：</span>
-                <span className="font-medium text-[#262626]">{selectedResourceLog.reportPlatform}</span>
+            <div className="p-3 bg-navigation rounded-[6px] border border-separator space-y-2">
+              <div className="flex items-center justify-between text-body">
+                <span className="text-muted">上报监管平台：</span>
+                <span className="font-semibold text-emphasis">{selectedResourceLog.reportPlatform}</span>
               </div>
-              <div className="flex items-center justify-between text-[14px]">
-                <span className="text-[#8C8C8C]">申请主体机构：</span>
-                <span className="font-medium text-[#262626]">{selectedResourceLog.applicantOrg || '湖北省不动产登记局'}</span>
+              <div className="flex items-center justify-between text-body">
+                <span className="text-muted">申请主体机构：</span>
+                <span className="font-semibold text-emphasis">{selectedResourceLog.applicantOrg || '湖北省不动产登记局'}</span>
               </div>
-              <div className="flex items-center justify-between text-[14px]">
-                <span className="text-[#8C8C8C]">传输链路节点：</span>
-                <span className="text-[#595959]">
+              <div className="flex items-center justify-between text-body">
+                <span className="text-muted">传输链路节点：</span>
+                <span className="text-copy">
                   {selectedResourceLog.sourceNode} ➔ {selectedResourceLog.targetNode}
                 </span>
               </div>
@@ -2002,11 +1928,11 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
 
             {/* 异常日志数据详细说明 */}
             <div className="space-y-1.5">
-              <div className="text-[14px] font-[600] text-[#262626] flex items-center gap-1.5">
-                <AlertTriangle className="w-4 h-4 text-[#FAAD14]" />
+              <div className="text-body font-semibold text-emphasis flex items-center gap-1.5">
+                <AlertTriangle className="w-4 h-4 text-status-warning" />
                 <span>异常日志数据与违规剖析</span>
               </div>
-              <div className="p-3.5 bg-[#FFF1F0] rounded-[6px] border border-[#FFA39E] text-[14px] text-[#CF3D3D] leading-[22px]">
+              <div className="p-3.5 bg-error-subtle rounded-[6px] border border-error-outline text-body text-status-error leading-[22px]">
                 {selectedResourceLog.exceptionDetail}
               </div>
             </div>
@@ -2014,20 +1940,20 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
             {/* Raw Log Payload */}
             {selectedResourceLog.payloadSnapshot && (
               <div className="space-y-1.5">
-                <div className="text-[14px] font-[600] text-[#595959]">捕获异常探针报文镜像快照 (Payload)</div>
-                <div className="p-3 bg-[#262626] text-[#A7F3D0] rounded-[6px] font-mono text-[12px] overflow-x-auto leading-[18px]">
+                <div className="text-body font-semibold text-copy">捕获异常探针报文镜像快照 (Payload)</div>
+                <div className="p-3 bg-emphasis text-status-success rounded-[6px] font-mono text-caption overflow-x-auto leading-[20px]">
                   {selectedResourceLog.payloadSnapshot}
                 </div>
               </div>
             )}
 
             {/* Hash */}
-            <div className="p-3 bg-[#FAFAFB] rounded-[4px] border border-[#ECEEF2] text-[12px] flex items-center justify-between">
-              <span className="text-[#8C8C8C]">国密存证指纹 (SM3)</span>
-              <span className="font-mono text-[#595959]">{selectedResourceLog.evidenceHash}</span>
+            <div className="p-3 bg-surface-subtle rounded-[4px] border border-separator text-caption flex items-center justify-between">
+              <span className="text-muted">国密存证指纹 (SM3)</span>
+              <span className="font-mono text-copy">{selectedResourceLog.evidenceHash}</span>
             </div>
 
-            <div className="flex items-center justify-end pt-3 border-t border-[#ECEEF2]">
+            <div className="flex items-center justify-end pt-3 border-t border-separator">
               <button
                 type="button"
                 onClick={() => setIsLogModalOpen(false)}
@@ -2040,64 +1966,64 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
         )}
 
         {selectedProductLog && (
-          <div className="space-y-[16px] text-[14px]">
+          <div className="space-y-[16px] text-body">
             {/* Header info */}
-            <div className="p-4 bg-[#FAFAFB] rounded-[6px] border border-[#ECEEF2] flex items-center justify-between">
+            <div className="p-4 bg-surface-subtle rounded-[6px] border border-separator flex items-center justify-between">
               <div>
-                <div className="text-[12px] text-[#8C8C8C]">日志流水号</div>
-                <div className="font-mono font-[600] text-[16px] text-[#262626]">
+                <div className="text-caption text-muted">日志流水号</div>
+                <div className="font-mono font-semibold text-body-large text-emphasis">
                   {selectedProductLog.id}
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-[14px] text-[#595959] font-mono">{selectedProductLog.checkTime}</span>
+                <span className="text-body text-copy font-mono">{selectedProductLog.checkTime}</span>
                 {renderExceptionPolicyTag(selectedProductLog.actionTaken)}
               </div>
             </div>
 
             {/* Grid Attributes */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 bg-white rounded-[4px] border border-[#ECEEF2]">
-                <div className="text-[12px] text-[#8C8C8C] mb-1">关联数据产品名称</div>
-                <div className="font-[600] text-[#262626]">{selectedProductLog.productName}</div>
+              <div className="p-3 bg-white rounded-[4px] border border-separator">
+                <div className="text-caption text-muted mb-1">关联数据产品名称</div>
+                <div className="font-semibold text-emphasis">{selectedProductLog.productName}</div>
               </div>
-              <div className="p-3 bg-white rounded-[4px] border border-[#ECEEF2]">
-                <div className="text-[12px] text-[#8C8C8C] mb-1">关联订单编号</div>
-                <div className="font-mono text-[#4C63FF] font-medium">{selectedProductLog.orderNo}</div>
+              <div className="p-3 bg-white rounded-[4px] border border-separator">
+                <div className="text-caption text-muted mb-1">关联订单编号</div>
+                <div className="font-mono text-brand font-semibold">{selectedProductLog.orderNo}</div>
               </div>
-              <div className="p-3 bg-white rounded-[4px] border border-[#ECEEF2]">
-                <div className="text-[12px] text-[#8C8C8C] mb-1">关联分类分级策略名称</div>
-                <div className="text-[#262626] font-medium">{selectedProductLog.matchedPolicyName}</div>
+              <div className="p-3 bg-white rounded-[4px] border border-separator">
+                <div className="text-caption text-muted mb-1">关联分类分级策略名称</div>
+                <div className="text-emphasis font-semibold">{selectedProductLog.matchedPolicyName}</div>
               </div>
-              <div className="p-3 bg-white rounded-[4px] border border-[#ECEEF2]">
-                <div className="text-[12px] text-[#8C8C8C] mb-1">检查类型</div>
-                <div className="text-[#4C63FF] font-medium">{selectedProductLog.checkType}</div>
+              <div className="p-3 bg-white rounded-[4px] border border-separator">
+                <div className="text-caption text-muted mb-1">检查类型</div>
+                <div className="text-brand font-semibold">{selectedProductLog.checkType}</div>
               </div>
             </div>
 
             {/* Report Platform & Link */}
-            <div className="p-3 bg-[#F7F8FA] rounded-[6px] border border-[#ECEEF2] space-y-2">
-              <div className="flex items-center justify-between text-[14px]">
-                <span className="text-[#8C8C8C]">上报监管平台：</span>
-                <span className="font-medium text-[#262626]">{selectedProductLog.reportPlatform}</span>
+            <div className="p-3 bg-navigation rounded-[6px] border border-separator space-y-2">
+              <div className="flex items-center justify-between text-body">
+                <span className="text-muted">上报监管平台：</span>
+                <span className="font-semibold text-emphasis">{selectedProductLog.reportPlatform}</span>
               </div>
-              <div className="flex items-center justify-between text-[14px]">
-                <span className="text-[#8C8C8C]">订阅方主体机构：</span>
-                <span className="font-medium text-[#262626]">{selectedProductLog.subscriberOrg || '长三角数字经济协同中心'}</span>
+              <div className="flex items-center justify-between text-body">
+                <span className="text-muted">订阅方主体机构：</span>
+                <span className="font-semibold text-emphasis">{selectedProductLog.subscriberOrg || '长三角数字经济协同中心'}</span>
               </div>
-              <div className="flex items-center justify-between text-[14px]">
-                <span className="text-[#8C8C8C]">交付通道模式：</span>
-                <span className="text-[#262626] font-medium">{selectedProductLog.deliveryMode || '空间交付'}</span>
+              <div className="flex items-center justify-between text-body">
+                <span className="text-muted">交付通道模式：</span>
+                <span className="text-emphasis font-semibold">{selectedProductLog.deliveryMode || '空间交付'}</span>
               </div>
             </div>
 
             {/* 异常日志数据详细说明 */}
             <div className="space-y-1.5">
-              <div className="text-[14px] font-[600] text-[#262626] flex items-center gap-1.5">
-                <AlertTriangle className="w-4 h-4 text-[#FAAD14]" />
+              <div className="text-body font-semibold text-emphasis flex items-center gap-1.5">
+                <AlertTriangle className="w-4 h-4 text-status-warning" />
                 <span>异常日志数据与违规剖析</span>
               </div>
-              <div className="p-3.5 bg-[#FFF1F0] rounded-[6px] border border-[#FFA39E] text-[14px] text-[#CF3D3D] leading-[22px]">
+              <div className="p-3.5 bg-error-subtle rounded-[6px] border border-error-outline text-body text-status-error leading-[22px]">
                 {selectedProductLog.exceptionDetail}
               </div>
             </div>
@@ -2105,20 +2031,20 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
             {/* Raw Log Payload */}
             {selectedProductLog.payloadSnapshot && (
               <div className="space-y-1.5">
-                <div className="text-[14px] font-[600] text-[#595959]">捕获异常探针报文镜像快照 (Payload)</div>
-                <div className="p-3 bg-[#262626] text-[#A7F3D0] rounded-[6px] font-mono text-[12px] overflow-x-auto leading-[18px]">
+                <div className="text-body font-semibold text-copy">捕获异常探针报文镜像快照 (Payload)</div>
+                <div className="p-3 bg-emphasis text-status-success rounded-[6px] font-mono text-caption overflow-x-auto leading-[20px]">
                   {selectedProductLog.payloadSnapshot}
                 </div>
               </div>
             )}
 
             {/* Hash */}
-            <div className="p-3 bg-[#FAFAFB] rounded-[4px] border border-[#ECEEF2] text-[12px] flex items-center justify-between">
-              <span className="text-[#8C8C8C]">国密存证指纹 (SM3)</span>
-              <span className="font-mono text-[#595959]">{selectedProductLog.evidenceHash}</span>
+            <div className="p-3 bg-surface-subtle rounded-[4px] border border-separator text-caption flex items-center justify-between">
+              <span className="text-muted">国密存证指纹 (SM3)</span>
+              <span className="font-mono text-copy">{selectedProductLog.evidenceHash}</span>
             </div>
 
-            <div className="flex items-center justify-end pt-3 border-t border-[#ECEEF2]">
+            <div className="flex items-center justify-end pt-3 border-t border-separator">
               <button
                 type="button"
                 onClick={() => setIsLogModalOpen(false)}

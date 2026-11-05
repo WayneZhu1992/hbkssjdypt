@@ -1,3 +1,4 @@
+import { SearchPanel, SearchField, useSearchFilters } from '../../common/SearchPanel';
 import { TableScroll } from '../../common/TableScroll';
 import React, { useState } from 'react';
 import {
@@ -39,6 +40,8 @@ export const DemandPublishView: React.FC<Props> = ({
   const [provinceFilter, setProvinceFilter] = useState('全部');
   const [page, setPage] = useState(1);
 
+
+ const searchFilters=useSearchFilters({searchQuery,statusFilter,provinceFilter});
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
@@ -177,11 +180,11 @@ export const DemandPublishView: React.FC<Props> = ({
 
   const filteredDemands = demands.filter((d) => {
     const matchSearch =
-      d.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      d.demandOrg.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      d.demandNo.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchStatus = statusFilter === '全部' || d.publishStatus === statusFilter;
-    const matchProvince = provinceFilter === '全部' || d.sourceProvince === provinceFilter;
+      d.title.toLowerCase().includes(searchFilters.applied.searchQuery.toLowerCase()) ||
+      d.demandOrg.toLowerCase().includes(searchFilters.applied.searchQuery.toLowerCase()) ||
+      d.demandNo.toLowerCase().includes(searchFilters.applied.searchQuery.toLowerCase());
+    const matchStatus = searchFilters.applied.statusFilter === '全部' || d.publishStatus === searchFilters.applied.statusFilter;
+    const matchProvince = searchFilters.applied.provinceFilter === '全部' || d.sourceProvince === searchFilters.applied.provinceFilter;
     return matchSearch && matchStatus && matchProvince;
   });
 
@@ -190,10 +193,10 @@ export const DemandPublishView: React.FC<Props> = ({
       {/* Title */}
       <div className="content-card flex items-center justify-between">
         <div>
-          <div className="text-[12px] leading-[20px] text-[#8C8C8C]">
+          <div className="text-caption leading-[20px] text-muted">
             数据需求管理 / 数据需求发布
           </div>
-          <h2 className="text-[20px] font-[600] leading-[28px] text-[#262626] mt-1">
+          <h2 className="text-page-title font-semibold leading-[28px] text-emphasis mt-1">
             跨省数据需求申报中心
           </h2>
         </div>
@@ -205,23 +208,13 @@ export const DemandPublishView: React.FC<Props> = ({
       </div>
 
       {/* Filter Zone */}
-      <div className="content-card">
-        <div className="flex flex-wrap items-center gap-[24px]">
-          <div className="relative w-[300px]">
-            <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#8C8C8C]" />
-            <input
+      <div className="content-card ui-filter-card"><SearchPanel label="列表筛选" onSearch={()=>{searchFilters.search();setPage(1);}} onReset={()=>{setSearchQuery('');setStatusFilter('全部');setProvinceFilter('全部');searchFilters.reset();setPage(1);}} ><SearchField label="关键词"><input
               type="text"
               placeholder="检索需求编号、标题或主体..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="input-control w-full pl-9"
-            />
-          </div>
-
-          <div className="flex items-center gap-3 text-[14px] text-[#595959]">
-            <Filter className="w-4 h-4 text-[#8C8C8C]" />
-            <span>提出省份：</span>
-            <select
+            /></SearchField><SearchField label="提出省份"><select
               value={provinceFilter}
               onChange={(e) => setProvinceFilter(e.target.value)}
               className="input-control w-[140px] cursor-pointer"
@@ -231,12 +224,7 @@ export const DemandPublishView: React.FC<Props> = ({
               <option value="浙江省">浙江省</option>
               <option value="江苏省">江苏省</option>
               <option value="四川省">四川省</option>
-            </select>
-          </div>
-
-          <div className="flex items-center gap-3 text-[14px] text-[#595959]">
-            <span>发布状态：</span>
-            <select
+            </select></SearchField><SearchField label="发布状态"><select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="input-control w-[140px] cursor-pointer"
@@ -246,16 +234,13 @@ export const DemandPublishView: React.FC<Props> = ({
               <option value="已通过">已通过</option>
               <option value="已驳回">已驳回</option>
               <option value="草稿">草稿</option>
-            </select>
-          </div>
-        </div>
-      </div>
+            </select></SearchField></SearchPanel></div>
 
       {/* Table Container */}
       <div className="content-card">
         <div className="min-w-0">
-          <TableScroll columns={10}><table className="w-full text-left text-[14px] leading-[22px] text-[#262626]">
-            <thead className="bg-[#FAFAFB] text-[#262626] font-[600] border-b border-[#ECEEF2]">
+          <TableScroll columns={10}><table className="w-full text-left text-body leading-[22px] text-emphasis">
+            <thead className="bg-surface-subtle text-emphasis font-semibold border-b border-separator">
               <tr className="h-[48px]">
                 <th className="px-[12px]">需求编号</th>
                 <th className="px-[12px]">需求标题</th>
@@ -269,21 +254,21 @@ export const DemandPublishView: React.FC<Props> = ({
                 <th className="px-[12px] text-center w-[160px]">操作</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ECEEF2]">
+            <tbody className="divide-y divide-separator">
               {filteredDemands.slice((page - 1) * 6, page * 6).map((d) => (
-                <tr key={d.id} className="h-[52px] hover:bg-[#F7F9FF] transition-colors">
-                  <td className="px-[12px] font-mono font-[500] text-[#262626]">{d.demandNo}</td>
-                  <td className="px-[12px] font-[500] text-[#262626] max-w-[200px] truncate" title={d.title}>
+                <tr key={d.id} className="h-[52px] hover:bg-brand-subtle transition-colors">
+                  <td className="px-[12px] font-mono font-semibold text-emphasis">{d.demandNo}</td>
+                  <td className="px-[12px] font-semibold text-emphasis max-w-[200px] truncate" title={d.title}>
                     {d.title}
                   </td>
-                  <td className="px-[12px] text-[#595959] max-w-[150px] truncate" title={d.demandOrg}>
+                  <td className="px-[12px] text-copy max-w-[150px] truncate" title={d.demandOrg}>
                     {d.demandOrg}
                   </td>
-                  <td className="px-[12px] font-[500] text-[#262626] whitespace-nowrap">
+                  <td className="px-[12px] font-semibold text-emphasis whitespace-nowrap">
                     {d.sourceProvince} → {d.targetProvince}
                   </td>
-                  <td className="px-[12px] text-[#595959] font-mono">{d.expectedVolume}</td>
-                  <td className="px-[12px] text-[#595959] max-w-[140px] truncate" title={d.timeRequirement}>
+                  <td className="px-[12px] text-copy font-mono">{d.expectedVolume}</td>
+                  <td className="px-[12px] text-copy max-w-[140px] truncate" title={d.timeRequirement}>
                     {d.timeRequirement}
                   </td>
                   <td className="px-[12px]">
@@ -295,7 +280,7 @@ export const DemandPublishView: React.FC<Props> = ({
                     {d.publishStatus === '已驳回' && <span className="tag-error">已驳回</span>}
                     {d.publishStatus === '草稿' && <span className="tag-neutral">草稿</span>}
                   </td>
-                  <td className="px-[12px] font-mono text-[#8C8C8C]">{d.createTime.substring(0, 10)}</td>
+                  <td className="px-[12px] font-mono text-muted">{d.createTime.substring(0, 10)}</td>
                   <td className="px-[12px] text-center">
                     <div className="flex items-center justify-center gap-[12px]">
                       <button
@@ -338,7 +323,7 @@ export const DemandPublishView: React.FC<Props> = ({
               ))}
               {filteredDemands.length === 0 && (
                 <tr>
-                  <td colSpan={10} className="px-[12px] py-12 text-center text-[#8C8C8C]">
+                  <td colSpan={10} className="px-[12px] py-12 text-center text-muted">
                     暂无符合条件的跨省数据需求记录
                   </td>
                 </tr>
@@ -374,8 +359,8 @@ export const DemandPublishView: React.FC<Props> = ({
       >
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2">
-            <label className="block text-[14px] text-[#595959] font-[500] mb-2">
-              需求标题 <span className="text-[#F05252]">*</span>
+            <label className="block text-body text-copy font-semibold mb-2">
+              需求标题 <span className="text-status-error">*</span>
             </label>
             <input
               type="text"
@@ -387,8 +372,8 @@ export const DemandPublishView: React.FC<Props> = ({
           </div>
 
           <div>
-            <label className="block text-[14px] text-[#595959] font-[500] mb-2">
-              需求提出主体机构 <span className="text-[#F05252]">*</span>
+            <label className="block text-body text-copy font-semibold mb-2">
+              需求提出主体机构 <span className="text-status-error">*</span>
             </label>
             <input
               type="text"
@@ -400,8 +385,8 @@ export const DemandPublishView: React.FC<Props> = ({
           </div>
 
           <div>
-            <label className="block text-[14px] text-[#595959] font-[500] mb-2">
-              数据安全等级 <span className="text-[#F05252]">*</span>
+            <label className="block text-body text-copy font-semibold mb-2">
+              数据安全等级 <span className="text-status-error">*</span>
             </label>
             <select
               value={formData.securityLevel}
@@ -416,8 +401,8 @@ export const DemandPublishView: React.FC<Props> = ({
           </div>
 
           <div>
-            <label className="block text-[14px] text-[#595959] font-[500] mb-2">
-              提出省份 <span className="text-[#F05252]">*</span>
+            <label className="block text-body text-copy font-semibold mb-2">
+              提出省份 <span className="text-status-error">*</span>
             </label>
             <select
               value={formData.sourceProvince}
@@ -435,8 +420,8 @@ export const DemandPublishView: React.FC<Props> = ({
           </div>
 
           <div>
-            <label className="block text-[14px] text-[#595959] font-[500] mb-2">
-              意向供给省份 <span className="text-[#F05252]">*</span>
+            <label className="block text-body text-copy font-semibold mb-2">
+              意向供给省份 <span className="text-status-error">*</span>
             </label>
             <select
               value={formData.targetProvince}
@@ -454,8 +439,8 @@ export const DemandPublishView: React.FC<Props> = ({
           </div>
 
           <div className="col-span-2">
-            <label className="block text-[14px] text-[#595959] font-[500] mb-2">
-              具体业务用途说明 <span className="text-[#F05252]">*</span>
+            <label className="block text-body text-copy font-semibold mb-2">
+              具体业务用途说明 <span className="text-status-error">*</span>
             </label>
             <textarea
               rows={3}
@@ -467,8 +452,8 @@ export const DemandPublishView: React.FC<Props> = ({
           </div>
 
           <div className="col-span-2">
-            <label className="block text-[14px] text-[#595959] font-[500] mb-2">
-              所需字段清单（以逗号分隔） <span className="text-[#F05252]">*</span>
+            <label className="block text-body text-copy font-semibold mb-2">
+              所需字段清单（以逗号分隔） <span className="text-status-error">*</span>
             </label>
             <input
               type="text"
@@ -480,8 +465,8 @@ export const DemandPublishView: React.FC<Props> = ({
           </div>
 
           <div>
-            <label className="block text-[14px] text-[#595959] font-[500] mb-2">
-              预计调用量 <span className="text-[#F05252]">*</span>
+            <label className="block text-body text-copy font-semibold mb-2">
+              预计调用量 <span className="text-status-error">*</span>
             </label>
             <input
               type="text"
@@ -493,8 +478,8 @@ export const DemandPublishView: React.FC<Props> = ({
           </div>
 
           <div>
-            <label className="block text-[14px] text-[#595959] font-[500] mb-2">
-              时效要求 <span className="text-[#F05252]">*</span>
+            <label className="block text-body text-copy font-semibold mb-2">
+              时效要求 <span className="text-status-error">*</span>
             </label>
             <input
               type="text"
@@ -506,7 +491,7 @@ export const DemandPublishView: React.FC<Props> = ({
           </div>
 
           <div>
-            <label className="block text-[14px] text-[#595959] font-[500] mb-2">自定义扩展属性名</label>
+            <label className="block text-body text-copy font-semibold mb-2">自定义扩展属性名</label>
             <input
               type="text"
               value={formData.customKey}
@@ -517,7 +502,7 @@ export const DemandPublishView: React.FC<Props> = ({
           </div>
 
           <div>
-            <label className="block text-[14px] text-[#595959] font-[500] mb-2">扩展属性值</label>
+            <label className="block text-body text-copy font-semibold mb-2">扩展属性值</label>
             <input
               type="text"
               value={formData.customVal}
@@ -548,7 +533,7 @@ export const DemandPublishView: React.FC<Props> = ({
       >
         <div className="space-y-4">
           <div>
-            <label className="block text-[14px] text-[#595959] font-[500] mb-2">需求标题</label>
+            <label className="block text-body text-copy font-semibold mb-2">需求标题</label>
             <input
               type="text"
               value={formData.title}
@@ -558,7 +543,7 @@ export const DemandPublishView: React.FC<Props> = ({
           </div>
 
           <div>
-            <label className="block text-[14px] text-[#595959] font-[500] mb-2">业务用途说明</label>
+            <label className="block text-body text-copy font-semibold mb-2">业务用途说明</label>
             <textarea
               rows={3}
               value={formData.businessScenario}
@@ -568,7 +553,7 @@ export const DemandPublishView: React.FC<Props> = ({
           </div>
 
           <div>
-            <label className="block text-[14px] text-[#595959] font-[500] mb-2">字段清单（逗号分隔）</label>
+            <label className="block text-body text-copy font-semibold mb-2">字段清单（逗号分隔）</label>
             <input
               type="text"
               value={formData.dataFieldsInput}
@@ -579,7 +564,7 @@ export const DemandPublishView: React.FC<Props> = ({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-[14px] text-[#595959] font-[500] mb-2">预计调用量</label>
+              <label className="block text-body text-copy font-semibold mb-2">预计调用量</label>
               <input
                 type="text"
                 value={formData.expectedVolume}
@@ -588,7 +573,7 @@ export const DemandPublishView: React.FC<Props> = ({
               />
             </div>
             <div>
-              <label className="block text-[14px] text-[#595959] font-[500] mb-2">时效要求</label>
+              <label className="block text-body text-copy font-semibold mb-2">时效要求</label>
               <input
                 type="text"
                 value={formData.timeRequirement}
@@ -613,43 +598,43 @@ export const DemandPublishView: React.FC<Props> = ({
         }
       >
         {selectedDemand && (
-          <div className="space-y-4 text-[14px] leading-[22px]">
-            <div className="grid grid-cols-2 gap-3 bg-[#FAFAFB] p-4 rounded-[4px] border border-[#ECEEF2]">
+          <div className="space-y-4 text-body leading-[22px]">
+            <div className="grid grid-cols-2 gap-3 bg-surface-subtle p-4 rounded-[4px] border border-separator">
               <div>
-                <span className="text-[#8C8C8C]">需求编号：</span>
-                <span className="font-mono font-[500] text-[#262626]">{selectedDemand.demandNo}</span>
+                <span className="text-muted">需求编号：</span>
+                <span className="font-mono font-semibold text-emphasis">{selectedDemand.demandNo}</span>
               </div>
               <div>
-                <span className="text-[#8C8C8C]">提出省份：</span>
-                <span className="text-[#262626] font-[500]">{selectedDemand.sourceProvince} → {selectedDemand.targetProvince}</span>
+                <span className="text-muted">提出省份：</span>
+                <span className="text-emphasis font-semibold">{selectedDemand.sourceProvince} → {selectedDemand.targetProvince}</span>
               </div>
               <div className="col-span-2">
-                <span className="text-[#8C8C8C]">提出主体：</span>
-                <span className="text-[#262626] font-[500]">{selectedDemand.demandOrg}</span>
+                <span className="text-muted">提出主体：</span>
+                <span className="text-emphasis font-semibold">{selectedDemand.demandOrg}</span>
               </div>
               <div>
-                <span className="text-[#8C8C8C]">安全级别：</span>
+                <span className="text-muted">安全级别：</span>
                 <span className="tag-neutral">{selectedDemand.securityLevel}</span>
               </div>
               <div>
-                <span className="text-[#8C8C8C]">预计调用量：</span>
-                <span className="font-mono text-[#262626]">{selectedDemand.expectedVolume}</span>
+                <span className="text-muted">预计调用量：</span>
+                <span className="font-mono text-emphasis">{selectedDemand.expectedVolume}</span>
               </div>
             </div>
 
             <div>
-              <div className="font-[600] text-[#262626] mb-1.5 flex items-center gap-2">
-                <span className="w-[3px] h-[14px] bg-[#4C63FF]"></span>
+              <div className="font-semibold text-emphasis mb-1.5 flex items-center gap-2">
+                <span className="w-[3px] h-[14px] bg-brand"></span>
                 <span>申报业务用途说明</span>
               </div>
-              <p className="p-3 bg-[#FAFAFB] rounded-[4px] border border-[#ECEEF2] text-[#262626] leading-[22px]">
+              <p className="p-3 bg-surface-subtle rounded-[4px] border border-separator text-emphasis leading-[22px]">
                 {selectedDemand.businessScenario}
               </p>
             </div>
 
             <div>
-              <div className="font-[600] text-[#262626] mb-1.5 flex items-center gap-2">
-                <span className="w-[3px] h-[14px] bg-[#4C63FF]"></span>
+              <div className="font-semibold text-emphasis mb-1.5 flex items-center gap-2">
+                <span className="w-[3px] h-[14px] bg-brand"></span>
                 <span>所需字段集合</span>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -663,15 +648,15 @@ export const DemandPublishView: React.FC<Props> = ({
 
             {selectedDemand.customFields && selectedDemand.customFields.length > 0 && (
               <div>
-                <div className="font-[600] text-[#262626] mb-1.5 flex items-center gap-2">
-                  <span className="w-[3px] h-[14px] bg-[#4C63FF]"></span>
+                <div className="font-semibold text-emphasis mb-1.5 flex items-center gap-2">
+                  <span className="w-[3px] h-[14px] bg-brand"></span>
                   <span>行业合规扩展证明属性</span>
                 </div>
                 <div className="space-y-2">
                   {selectedDemand.customFields.map((cf, idx) => (
-                    <div key={idx} className="p-2.5 rounded-[4px] bg-[#FAFAFB] border border-[#ECEEF2] flex justify-between text-[14px]">
-                      <span className="text-[#595959]">{cf.key}</span>
-                      <span className="font-[500] text-[#262626]">{cf.value}</span>
+                    <div key={idx} className="p-2.5 rounded-[4px] bg-surface-subtle border border-separator flex justify-between text-body">
+                      <span className="text-copy">{cf.key}</span>
+                      <span className="font-semibold text-emphasis">{cf.value}</span>
                     </div>
                   ))}
                 </div>

@@ -126,8 +126,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
-      className={`bg-[#F7F8FA] border-r border-[#ECEEF2] flex flex-col shrink-0 select-none transition-all duration-200 ${
-        collapsed ? 'w-[64px]' : 'w-[208px]'
+      className={`platform-sidebar bg-navigation border-r border-separator flex flex-col shrink-0 select-none transition-all duration-200 ${
+        collapsed ? 'w-[64px]' : 'w-[var(--width-sidebar)]'
       }`}
     >
       {/* Nav Menu */}
@@ -149,13 +149,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   title={group.title}
                   className={`w-[44px] h-[44px] mx-auto flex items-center justify-center rounded-[4px] transition-colors relative cursor-pointer ${
                     hasActiveChild
-                      ? 'bg-[#EEF3FF] text-[#4C63FF]'
-                      : 'text-[#595959] hover:bg-[#EEF2F8] hover:text-[#262626]'
+                      ? 'bg-brand-subtle text-brand'
+                      : 'text-copy hover:bg-surface-muted hover:text-emphasis'
                   }`}
                 >
                   <GroupIcon className="w-[20px] h-[20px]" />
                   {hasActiveChild && (
-                    <span className="absolute left-0 top-[10px] bottom-[10px] w-[3px] bg-[#4C63FF] rounded-r-xs" />
+                    <span className="absolute left-0 top-[10px] bottom-[10px] w-[3px] bg-brand rounded-r-xs" />
                   )}
                 </button>
               </div>
@@ -168,24 +168,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 type="button"
                 onClick={() => toggleGroup(group.key)}
-                className={`w-full h-[44px] flex items-center justify-between pl-[20px] pr-[16px] text-[14px] leading-[22px] transition-colors text-left cursor-pointer ${
+                className={`w-full h-[44px] flex items-center justify-between pl-[20px] pr-[16px] text-body leading-[22px] transition-colors text-left cursor-pointer ${
                   hasActiveChild
-                    ? 'font-[600] text-[#262626]'
-                    : 'font-[400] text-[#595959] hover:bg-[#EEF2F8] hover:text-[#262626]'
+                    ? 'font-semibold text-emphasis'
+                    : 'font-normal text-copy hover:bg-surface-muted hover:text-emphasis'
                 }`}
               >
                 <div className="flex items-center gap-[12px] truncate">
                   <GroupIcon
                     className={`w-[20px] h-[20px] shrink-0 ${
-                      hasActiveChild ? 'text-[#4C63FF]' : 'text-[#595959]'
+                      hasActiveChild ? 'text-brand' : 'text-copy'
                     }`}
                   />
                   <span className="truncate">{group.title}</span>
                 </div>
                 {isOpen ? (
-                  <ChevronDown className="w-[14px] h-[14px] text-[#8C8C8C] shrink-0" />
+                  <ChevronDown className="w-[14px] h-[14px] text-muted shrink-0" />
                 ) : (
-                  <ChevronRight className="w-[14px] h-[14px] text-[#8C8C8C] shrink-0" />
+                  <ChevronRight className="w-[14px] h-[14px] text-muted shrink-0" />
                 )}
               </button>
 
@@ -200,14 +200,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         key={item.key}
                         type="button"
                         onClick={() => onSelectSubMenu(item.key)}
-                        className={`w-full h-[42px] flex items-center pl-[48px] pr-[16px] text-[14px] leading-[22px] transition-all text-left relative cursor-pointer ${
+                        className={`w-full h-[42px] flex items-center pl-[48px] pr-[16px] text-body leading-[22px] transition-all text-left relative cursor-pointer ${
                           isActive
-                            ? 'bg-[#EEF3FF] text-[#4C63FF] font-[600]'
-                            : 'text-[#595959] hover:bg-[#EEF2F8] hover:text-[#262626]'
+                            ? 'bg-brand-subtle text-brand font-semibold'
+                            : 'text-copy hover:bg-surface-muted hover:text-emphasis'
                         }`}
                       >
                         {isActive && (
-                          <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#4C63FF]" />
+                          <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-brand" />
                         )}
                         <span className="truncate">{item.label}</span>
                       </button>
@@ -221,11 +221,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       {/* Sidebar Bottom Collapse Toggle */}
-      <div className="h-[48px] border-t border-[#ECEEF2] flex items-center px-3 shrink-0 bg-[#F7F8FA]">
+      <div className="h-[48px] border-t border-separator flex items-center px-3 shrink-0 bg-navigation">
         <button
           type="button"
           onClick={() => setCollapsed(!collapsed)}
-          className={`h-[36px] flex items-center gap-2 rounded-[4px] text-[#595959] hover:text-[#4C63FF] hover:bg-[#EEF2F8] transition-colors cursor-pointer ${
+          className={`h-[36px] flex items-center gap-2 rounded-[4px] text-copy hover:text-brand hover:bg-surface-muted transition-colors cursor-pointer ${
             collapsed ? 'w-full justify-center px-0' : 'w-full px-2'
           }`}
           title={collapsed ? '展开侧边栏' : '折叠侧边栏'}
@@ -235,7 +235,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           ) : (
             <>
               <PanelLeftClose className="w-[18px] h-[18px] shrink-0" />
-              <span className="text-[13px] text-[#595959] font-[500]">折叠侧边栏</span>
+              <span className="text-body text-copy font-semibold">折叠侧边栏</span>
             </>
           )}
         </button>

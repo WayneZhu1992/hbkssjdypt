@@ -367,7 +367,7 @@ export function AppContent() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col text-slate-800 font-sans">
+    <div className="platform-shell min-h-screen flex flex-col">
       <Header notifications={notifications} demands={demandWorkflow.records} onNavigate={setActiveSubMenu} />
 
       <div className="flex-1 flex overflow-hidden">
@@ -378,7 +378,7 @@ export function AppContent() {
         />
 
         {/* Main Content Viewport */}
-        <main className="platform-content min-w-0 flex-1 overflow-y-auto p-[24px] bg-[#F5F6F8]">
+        <main className="platform-content min-w-0 flex-1 overflow-y-auto p-[24px] bg-surface-muted">
           <div className="w-full mx-auto space-y-[16px]">
             {activeSubMenu === 'scope-boundary' && (
               <DataScopeBoundaryView
