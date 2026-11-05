@@ -12,9 +12,8 @@ export const Header: React.FC<NotificationProps> = (props) => (
           <h1 className="platform-brand-title text-page-title font-semibold leading-[28px] tracking-normal text-white">
             跨省数据调用平台
           </h1>
-          <div className="platform-brand-subtitle text-caption leading-[20px] font-normal tracking-normal mt-0.5 flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-status-success"></span>
-            <span>楚数智联湖北重要功能设施节点</span>
+          <div className="platform-brand-subtitle text-caption leading-[20px] font-normal tracking-normal mt-0.5">
+            楚数智联湖北重要功能设施节点
           </div>
         </div>
       </div>

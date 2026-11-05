@@ -41,7 +41,14 @@
 }
 
 .platform-logo { width: 48px; height: 48px; flex: 0 0 48px; }
-.platform-brand-title { white-space: nowrap; letter-spacing: .5px; }
+.platform-brand-title,
+.platform-brand-subtitle {
+  width: 100%;
+  white-space: nowrap;
+  text-align: justify;
+  text-align-last: justify;
+  letter-spacing: normal;
+}
 .platform-brand-subtitle { color: rgb(255 255 255 / 90%); }
 .platform-header-notice { color: var(--color-topbar-notice); }
 
