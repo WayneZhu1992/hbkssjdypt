@@ -1,3 +1,4 @@
+import { PageHeading } from '../../common/PageHeading';
 import { SearchPanel, SearchField, useSearchFilters } from '../../common/SearchPanel';
 import { TableScroll } from '../../common/TableScroll';
 import React, { useState } from 'react';
@@ -475,48 +476,31 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
     const isEdit = viewMode === 'edit';
     return (
       <div className="space-y-[16px]">
-        {/* Page Header with Breadcrumbs & Back */}
-        <div className="flex items-center justify-between pb-3 border-b border-separator">
-          <div>
-            <div className="text-caption text-muted mb-1 flex items-center gap-1.5">
-              <span>数据合规验证管理</span>
-              <span>/</span>
-              <span
-                onClick={() => setViewMode('list')}
-                className="hover:text-brand cursor-pointer"
-              >
-                数据范围边界管控
-              </span>
-              <span>/</span>
-              <span className="text-emphasis font-semibold">
-                {isEdit ? '编辑边界管控规则' : '新增数据分类分级边界管控规则'}
-              </span>
-            </div>
-            <h2 className="text-page-title font-semibold leading-[28px] text-emphasis">
-              {isEdit ? `编辑边界管控规则 (${selectedConfig?.id})` : '新增数据分类分级边界管控规则'}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => setViewMode('list')}
-            className="btn-secondary"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>返回列表</span>
-          </button>
-        </div>
+        <PageHeading
+          title={isEdit ? `编辑边界管控规则 (${selectedConfig?.id})` : '新增数据分类分级边界管控规则'}
+          actions={
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className="btn-secondary"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>返回列表</span>
+            </button>
+          }
+        />
 
         {/* Form Container (Strictly following Admin UI layout & 16-point spec) */}
         <div className="space-y-[16px]">
           {/* Card 1: 基本策略信息 */}
           <div className="content-card space-y-[20px]">
             <div className="text-body-large font-semibold leading-[24px] text-emphasis flex items-center gap-2 border-b border-separator pb-3">
-              <span className="w-1.5 h-4 bg-brand rounded-xs"></span>
+              <span className="w-1 h-4 bg-brand rounded-sm"></span>
               基本策略定义
             </div>
 
             {/* a: 策略名称 */}
-            <div>
+            <div className="ui-form-row">
               <label className="block text-body text-copy font-semibold mb-2">
                 数据分级分类策略名称 <span className="text-status-error">*</span>
               </label>
@@ -530,14 +514,14 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
             </div>
 
             {/* b: 应用业务节点 */}
-            <div>
+            <div className="ui-form-row">
               <label className="block text-body text-copy font-semibold mb-2">
                 应用业务节点 <span className="text-status-error">*</span>
               </label>
               <div className="relative w-full">
                 <div
                   onClick={() => setIsNodeDropdownOpen(!isNodeDropdownOpen)}
-                  className="min-h-8 px-3 py-1.5 bg-white border border-outline rounded-[4px] flex items-center justify-between cursor-pointer hover:border-brand transition-colors"
+                  className="ui-node-select"
                 >
                   <div className="flex flex-wrap gap-1.5 items-center">
                     {formData.appliedNodes.length === 0 ? (
@@ -546,7 +530,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                       formData.appliedNodes.map((n) => (
                         <span
                           key={n}
-                          className="inline-flex items-center gap-1 text-caption px-2 py-0.5 rounded-[4px] bg-brand-subtle text-brand font-semibold"
+                          className="ui-status text-brand"
                         >
                           {n}
                           <X
@@ -568,7 +552,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                 </div>
 
                 {isNodeDropdownOpen && (
-                  <div className="absolute top-[42px] left-0 right-0 bg-white border border-outline rounded-[6px] shadow-lg z-50 p-2 max-h-[240px] overflow-y-auto space-y-1">
+                  <div className="absolute top-full mt-1 left-0 right-0 bg-white border border-outline rounded-[6px] shadow-lg z-50 p-2 max-h-[240px] overflow-y-auto space-y-1">
                     <div className="flex items-center justify-between pb-1.5 border-b border-separator text-caption text-muted px-2">
                       <span>已选 {formData.appliedNodes.length} / {ALL_BUSINESS_NODES.length} 个节点</span>
                       <div className="space-x-3">
@@ -609,7 +593,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
             </div>
 
             {/* c: 数据类型 */}
-            <div>
+            <div className="ui-form-row">
               <label className="block text-body text-copy font-semibold mb-2">
                 数据类型 <span className="text-status-error">*</span>
               </label>
@@ -644,7 +628,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
             <div className="content-card space-y-[16px]">
               <div className="text-body-large font-semibold leading-[24px] text-emphasis border-b border-separator pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="w-1.5 h-4 bg-status-info rounded-xs"></span>
+                  <span className="w-1 h-4 bg-brand rounded-sm"></span>
                   <span>数据资源边界约束与异常行为策略配置</span>
                 </div>
               </div>
@@ -829,7 +813,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                                 key={region}
                                 type="button"
                                 onClick={() => toggleRegionSelection(region)}
-                                className={`text-caption px-2.5 py-1 rounded-[4px] border transition-colors cursor-pointer ${
+                                className={`text-body px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
                                   selected
                                     ? 'bg-brand-subtle text-brand border-brand font-semibold'
                                     : 'bg-white text-copy border-outline hover:border-muted'
@@ -922,7 +906,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
             <div className="content-card space-y-[16px]">
               <div className="text-body-large font-semibold leading-[24px] text-emphasis border-b border-separator pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="w-1.5 h-4 bg-brand rounded-xs"></span>
+                  <span className="w-1 h-4 bg-brand rounded-sm"></span>
                   <span>数据产品边界约束与异常行为策略配置</span>
                 </div>
               </div>
@@ -1095,7 +1079,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
           )}
 
           {/* Card 4: 备注说明 */}
-          <div className="content-card space-y-[12px]">
+          <div className="content-card ui-form-row">
             <label className="block text-body text-copy font-semibold">
               备注说明
             </label>
@@ -1109,7 +1093,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
           </div>
 
           {/* Form Actions Footer Bar */}
-          <div className="content-card flex items-center justify-end gap-3 py-3.5">
+          <div className="ui-form-actions flex items-center justify-end">
             <button
               type="button"
               onClick={() => setViewMode('list')}
@@ -1139,50 +1123,35 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
 
     return (
       <div className="space-y-[16px]">
-        {/* Page Header with Breadcrumbs & Back */}
-        <div className="flex items-center justify-between pb-3 border-b border-separator">
-          <div>
-            <div className="text-caption text-muted mb-1 flex items-center gap-1.5">
-              <span>数据合规验证管理</span>
-              <span>/</span>
-              <span
+        <PageHeading
+          title={<>边界管控策略详情 - {selectedConfig.policyName}</>}
+          actions={
+            <>
+              <button
+                type="button"
                 onClick={() => setViewMode('list')}
-                className="hover:text-brand cursor-pointer"
+                className="btn-secondary"
               >
-                数据范围边界管控
-              </span>
-              <span>/</span>
-              <span className="text-emphasis font-semibold">策略详情</span>
-            </div>
-            <h2 className="text-page-title font-semibold leading-[28px] text-emphasis">
-              边界管控策略详情 - {selectedConfig.policyName}
-            </h2>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setViewMode('list')}
-              className="btn-secondary"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>返回列表</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleOpenEditPage(selectedConfig)}
-              className="btn-primary"
-            >
-              <Edit2 className="w-4 h-4" />
-              <span>编辑此策略</span>
-            </button>
-          </div>
-        </div>
+                <ArrowLeft className="w-4 h-4" />
+                <span>返回列表</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleOpenEditPage(selectedConfig)}
+                className="btn-primary"
+              >
+                <Edit2 className="w-4 h-4" />
+                <span>编辑此策略</span>
+              </button>
+            </>
+          }
+        />
 
         {/* Detail Cards */}
         <div className="content-card space-y-[20px]">
           {/* Header Status Bar */}
-          <div className="p-4 bg-surface-subtle rounded-[6px] border border-separator flex items-center justify-between">
-            <div className="flex items-center gap-3">
+          <div className="p-4 bg-surface-subtle border border-separator flex flex-wrap gap-3 items-center justify-between">
+            <div className="flex flex-wrap items-center gap-3">
               <span className="font-mono font-semibold text-body-large text-emphasis">
                 {selectedConfig.id}
               </span>
@@ -1197,11 +1166,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                 ))}
               </div>
               <span
-                className={`text-caption px-2 py-0.5 rounded-[4px] font-semibold ${
-                  selectedConfig.status === '启用'
-                    ? 'bg-success-subtle text-status-success'
-                    : 'bg-surface-muted text-muted'
-                }`}
+                className={selectedConfig.status === '启用' ? 'tag-success' : 'tag-neutral'}
               >
                 {selectedConfig.status}
               </span>
@@ -1218,14 +1183,14 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
           {/* Applied Nodes */}
           <div>
             <div className="text-body-large font-semibold text-emphasis mb-2.5 flex items-center gap-2">
-              <span className="w-1.5 h-4 bg-brand rounded-xs"></span>
+              <span className="w-1 h-4 bg-brand rounded-sm"></span>
               应用业务节点清单 ({selectedConfig.appliedNodes?.length || 0})
             </div>
             <div className="flex flex-wrap gap-2 p-3.5 bg-navigation rounded-[6px] border border-separator">
               {selectedConfig.appliedNodes?.map((n) => (
                 <span
                   key={n}
-                  className="inline-flex items-center gap-1.5 text-body px-3 py-1 rounded-[4px] bg-white border border-outline text-emphasis font-semibold shadow-xs"
+                  className="ui-status text-emphasis"
                 >
                   <span className="w-2 h-2 rounded-full bg-status-success"></span>
                   {n}
@@ -1238,7 +1203,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
           {isResource && selectedConfig.resourceConstraints && (
             <div>
               <div className="text-body-large font-semibold text-emphasis mb-2.5 flex items-center gap-2">
-                <span className="w-1.5 h-4 bg-status-info rounded-xs"></span>
+                <span className="w-1 h-4 bg-brand rounded-sm"></span>
                 数据资源边界约束与异常行为策略联动
               </div>
               <div className="border border-separator rounded-[6px] min-w-0">
@@ -1271,7 +1236,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1.5">
                           {selectedConfig.resourceConstraints.regionLimit.map((r) => (
-                            <span key={r} className="text-caption px-2 py-0.5 rounded-[4px] bg-brand-subtle text-brand">
+                            <span key={r} className="tag-info">
                               {r}
                             </span>
                           ))}
@@ -1294,7 +1259,7 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
           {isProduct && selectedConfig.productConstraints && (
             <div>
               <div className="text-body-large font-semibold text-emphasis mb-2.5 flex items-center gap-2">
-                <span className="w-1.5 h-4 bg-brand rounded-xs"></span>
+                <span className="w-1 h-4 bg-brand rounded-sm"></span>
                 数据产品边界约束与异常行为策略联动
               </div>
               <div className="border border-separator rounded-[6px] min-w-0">
@@ -1345,18 +1310,8 @@ export const DataScopeBoundaryView: React.FC<Props> = ({
   // ----------------------------------------------------
   return (
     <div className="space-y-[16px]">
-      <div className="content-card ui-page-heading">
-      {/* Global Page Header (No '新增' button here; placed in config tab per Requirement 5) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <div className="text-caption text-muted mb-1">
-            数据合规验证管理 / 数据范围边界管控
-          </div>
-          <h2 className="text-page-title font-semibold leading-[28px] text-emphasis">
-            数据范围边界管控中心
-          </h2>
-        </div>
-      </div>
+      <div className="ui-page-header">
+        <PageHeading title="数据范围边界管控中心" />
 
       {/* Main Underline Tabs Header */}
       <div className="ui-tabs" role="tablist">

@@ -1,3 +1,4 @@
+import { PageHeading } from '../../common/PageHeading';
 import { SearchPanel, SearchField, useSearchFilters } from '../../common/SearchPanel';
 import { TableScroll } from '../../common/TableScroll';
 import React, { useState } from 'react';
@@ -14,6 +15,7 @@ import {
   FileCheck,
   Hash,
   ArrowLeft,
+  Plus,
   Building2,
   ChevronDown,
   X,
@@ -183,18 +185,23 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
     ];
     selectedProducts.filter(value => !products.some(product => product[0] === value || product[1] === value)).forEach(value => products.push([value === '全部数据产品' ? '全部' : '—', value, '—', '—', '—']));
     return <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-caption text-muted"><span>数据合规验证管理</span><span>/</span><span className="hover:text-brand cursor-pointer" onClick={() => setIsCreateConfigPage(false)}>数据核验异常处置</span><span>/</span><span className="text-emphasis font-semibold">{isConfigDetail ? '策略详情' : selectedConfig ? '编辑数据核验告警规则' : '新增数据核验告警规则'}</span></div>
-        <div className="flex items-center gap-2">{isConfigDetail && <button className="ui-button flex items-center gap-1.5 px-3 py-1.5 text-body text-white bg-brand rounded hover:bg-brand-hover transition-colors shadow-xs" onClick={() => setIsConfigDetail(false)}><Edit2 className="w-3.5 h-3.5"/>编辑此策略</button>}<button className="ui-button flex items-center gap-1.5 px-3 py-1.5 text-body text-copy bg-white border border-outline rounded hover:bg-surface-muted transition-colors" onClick={() => setIsCreateConfigPage(false)}><ArrowLeft className="w-3.5 h-3.5"/>返回列表</button></div>
-      </div>
-      <div className="content-card"><h1 className="text-page-title font-semibold text-emphasis">{isConfigDetail ? configForm.policyName : selectedConfig ? '编辑数据核验告警规则' : '新增数据核验告警规则'}</h1>{!isConfigDetail && <p className="text-caption text-muted mt-1">配置业务节点的数据产品调用核验异常规则、分级及处置措施。</p>}</div>
+      <PageHeading
+        title={isConfigDetail ? configForm.policyName : selectedConfig ? '编辑数据核验告警规则' : '新增数据核验告警规则'}
+        description={!isConfigDetail && '配置业务节点的数据产品调用核验异常规则、分级及处置措施。'}
+        actions={
+          <>
+            <button className="btn-secondary" onClick={() => setIsCreateConfigPage(false)}><ArrowLeft size={16}/>返回列表</button>
+            {isConfigDetail && <button className="btn-primary" onClick={() => setIsConfigDetail(false)}><Edit2 size={16}/>编辑此策略</button>}
+          </>
+        }
+      />
       <div className="content-card space-y-6 verification-policy-page">
         <div className="space-y-6 min-w-0">
         <div className="space-y-4"><div className="flex items-center gap-2 pb-3 border-b border-separator mb-5"><div className="w-1 h-4 bg-brand rounded-sm"/><h2 className="ui-section-title font-semibold text-emphasis">基本策略定义</h2></div>
-        <div><label className="block text-body font-semibold text-emphasis mb-1.5">数据核验告警策略名称 <span className="text-status-error">*</span></label>{isConfigDetail ? <div className="p-3 bg-surface-subtle border border-separator rounded text-body text-emphasis">{configForm.policyName || '—'}</div> : <input className="ui-control w-full h-8 px-3 text-body border border-outline rounded focus:outline-none focus:border-brand transition-colors" placeholder="请输入告警策略名称" value={configForm.policyName || ''} onChange={e=>setConfigForm({...configForm,policyName:e.target.value})}/>}</div>
-        <div className="relative"><label className="block text-body font-semibold text-emphasis mb-1.5">应用的业务节点 <span className="text-status-error">*</span></label>
-          {isConfigDetail ? <div className="p-3 bg-surface-subtle border border-separator rounded flex flex-wrap gap-1.5">{configForm.applicableNodes.split('、').filter(Boolean).map(node => <span key={node} className="ui-status inline-flex items-center gap-1 bg-white text-emphasis px-2 py-0.5 rounded border border-outline"><Building2 className="w-3 h-3 text-brand"/>{node}</span>)}</div> : <div onClick={() => setNodesOpen(!nodesOpen)} className="cursor-pointer w-full min-h-8 p-1.5 text-body border border-outline rounded bg-white flex flex-wrap items-center justify-between gap-1 hover:border-brand transition-colors">
-            <div className="flex flex-wrap items-center gap-1.5 flex-1">{configForm.applicableNodes ? configForm.applicableNodes.split('、').filter(Boolean).map(node => <span key={node} className="ui-status inline-flex items-center gap-1 bg-brand-subtle text-brand text-body px-2 py-0.5 rounded border border-brand/20"><Building2 className="w-3 h-3"/>{node}<button type="button" aria-label={`移除${node}`} onClick={e => { e.stopPropagation(); setConfigForm({...configForm, applicableNodes: configForm.applicableNodes.split('、').filter(x => x !== node).join('、')}); }}><X className="w-3 h-3"/></button></span>) : <span className="text-disabled px-1.5">请选择业务节点（可多选）</span>}</div>
+        <div className="ui-form-row"><label className="block text-body font-semibold text-emphasis mb-1.5">数据核验告警策略名称 <span className="text-status-error">*</span></label>{isConfigDetail ? <div className="p-3 bg-surface-subtle border border-separator rounded text-body text-emphasis">{configForm.policyName || '—'}</div> : <input className="ui-control w-full h-8 px-3 text-body border border-outline rounded focus:outline-none focus:border-brand transition-colors" placeholder="请输入告警策略名称" value={configForm.policyName || ''} onChange={e=>setConfigForm({...configForm,policyName:e.target.value})}/>}</div>
+        <div className="relative ui-form-row"><label className="block text-body font-semibold text-emphasis mb-1.5">应用的业务节点 <span className="text-status-error">*</span></label>
+          {isConfigDetail ? <div className="p-3 bg-surface-subtle border border-separator rounded flex flex-wrap gap-1.5">{configForm.applicableNodes.split('、').filter(Boolean).map(node => <span key={node} className="ui-status text-emphasis"><Building2 className="w-3 h-3 text-brand"/>{node}</span>)}</div> : <div onClick={() => setNodesOpen(!nodesOpen)} className="ui-node-select">
+            <div className="flex flex-wrap items-center gap-1.5 flex-1">{configForm.applicableNodes ? configForm.applicableNodes.split('、').filter(Boolean).map(node => <span key={node} className="ui-status text-brand"><Building2 className="w-3 h-3"/>{node}<button type="button" aria-label={`移除${node}`} onClick={e => { e.stopPropagation(); setConfigForm({...configForm, applicableNodes: configForm.applicableNodes.split('、').filter(x => x !== node).join('、')}); }}><X className="w-3 h-3"/></button></span>) : <span className="text-disabled">请选择业务节点（可多选）</span>}</div>
             <button type="button" aria-label="选择业务节点" aria-expanded={nodesOpen} aria-haspopup="listbox" className="self-stretch px-1 cursor-pointer" onClick={e => {e.stopPropagation(); setNodesOpen(!nodesOpen);}}><ChevronDown className={`w-4 h-4 text-muted transition-transform ${nodesOpen ? 'rotate-180' : ''}`}/></button>
           </div>}
 
@@ -203,7 +210,7 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
             return <label key={node} className="flex items-center gap-2 p-2 hover:bg-brand-subtle cursor-pointer text-body"><input type="checkbox" checked={selected.includes(node)} onChange={e => setConfigForm({...configForm, applicableNodes: (e.target.checked ? [...selected, node] : selected.filter(x => x !== node)).join('、')})}/>{node}</label>;
           })}<div className="border-t pt-2 flex justify-end"><button type="button" className="btn-text" onClick={() => setNodesOpen(false)}>完成</button></div></div></>}
         </div>
-        </div><div><div className="flex items-center justify-between pb-3 border-b border-separator mb-5"><div className="flex items-center gap-2"><div className="w-1 h-4 bg-brand rounded-sm"/><h2 className="ui-section-title font-semibold text-emphasis">核验异常策略配置 <span className="text-status-error">*</span></h2></div>{!isConfigDetail && <button type="button" className="btn-secondary" onClick={() => setStrategyRows(rows => [...rows, {id: Date.now(), category: '产品下载超频', constraint: '', severity: '轻微异常', action: '告警通知'}])}>＋ 添加异常策略</button>}</div>
+        </div><div><div className="flex items-center justify-between pb-3 border-b border-separator mb-5"><div className="flex items-center gap-2"><div className="w-1 h-4 bg-brand rounded-sm"/><h2 className="ui-section-title font-semibold text-emphasis">核验异常策略配置 <span className="text-status-error">*</span></h2></div>{!isConfigDetail && <button type="button" className="btn-secondary" onClick={() => setStrategyRows(rows => [...rows, {id: Date.now(), category: '产品下载超频', constraint: '', severity: '轻微异常', action: '告警通知'}])}><Plus size={16}/>添加异常策略</button>}</div>
           <div className="border border-outline rounded min-w-0"><TableScroll columns={5}><table className="w-full text-body verification-form-table"><thead className="bg-surface-subtle border-b border-outline text-emphasis font-semibold"><tr><th>产品调用异常类别</th><th>约束条件</th><th>异常分级</th><th>处置措施</th>{!isConfigDetail && <th>操作</th>}</tr></thead><tbody className="divide-y divide-separator">{strategyRows.map(row => <tr key={row.id} className="hover:bg-surface-muted/60">
             <td>{isConfigDetail ? <span>{row.category}</span> : <select className="ui-control w-full h-8 px-3 text-body border border-outline rounded focus:outline-none focus:border-brand transition-colors" value={row.category} onChange={e => updateStrategy(row.id, {category: e.target.value, constraint: ''})}>{Object.keys(constraintHints).map(category => <option key={category}>{category}</option>)}</select>}</td>
             <td>{isConfigDetail ? <span>{row.constraint || '—'}</span> : <input className="ui-control w-full h-8 px-3 text-body border border-outline rounded focus:outline-none focus:border-brand transition-colors" value={row.constraint} onChange={e => updateStrategy(row.id, {constraint: e.target.value})} placeholder={constraintHints[row.category]} title={constraintHints[row.category]}/>}</td>
@@ -212,9 +219,9 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
             {!isConfigDetail && <td><button type="button" className="btn-text" disabled={strategyRows.length === 1} onClick={() => setStrategyRows(rows => rows.filter(x => x.id !== row.id))}>删除</button></td>}
           </tr>)}</tbody></table></TableScroll></div></div>
         <div><div className="flex items-center gap-2 pb-3 border-b border-separator mb-5"><div className="w-1 h-4 bg-brand rounded-sm"/><h2 className="ui-section-title font-semibold text-emphasis">关联的数据产品 <span className="text-status-error">*</span></h2></div><div className="border border-outline rounded min-w-0"><TableScroll columns={6}><table className="w-full text-body"><thead className="bg-surface-subtle border-b border-outline text-emphasis font-semibold"><tr>{!isConfigDetail && <th>选择</th>}<th>产品标识</th><th>产品名称</th><th>产品类型</th><th>上报平台</th><th>产品状态</th></tr></thead><tbody className="divide-y divide-separator">{products.filter(p => !isConfigDetail || selectedProducts.includes(p[0]) || selectedProducts.includes(p[1])).map(p=><tr key={p[1]} className="hover:bg-surface-muted/60">{!isConfigDetail && <td><input type="checkbox" checked={selectedProducts.includes(p[0]) || selectedProducts.includes(p[1])} onChange={e => setSelectedProducts(values => e.target.checked ? [...values, p[0] === '—' || p[0] === '全部' ? p[1] : p[0]] : values.filter(x => x !== p[0] && x !== p[1]))}/></td>}{p.map((x,i)=><td key={i}>{x}</td>)}</tr>)}</tbody></table></TableScroll></div></div>
-        <div><div className="flex items-center gap-2 pb-3 border-b border-separator mb-5"><div className="w-1 h-4 bg-brand rounded-sm"/><h2 className="ui-section-title font-semibold text-emphasis">备注说明</h2></div><label className="block text-body font-semibold text-emphasis mb-1.5">备注说明</label>{isConfigDetail ? <div className="p-3 bg-surface-subtle border border-separator rounded text-body whitespace-pre-wrap">{remarks || '—'}</div> : <textarea rows={4} className="w-full p-2.5 text-body border border-outline rounded focus:outline-none focus:border-brand transition-colors resize-none" value={remarks} onChange={e => setRemarks(e.target.value)} placeholder="请输入备注说明（非必填）"/>}</div>
+        <div><div className="flex items-center gap-2 pb-3 border-b border-separator mb-5"><div className="w-1 h-4 bg-brand rounded-sm"/><h2 className="ui-section-title font-semibold text-emphasis">备注说明</h2></div><div className="ui-form-row"><label className="block text-body font-semibold text-emphasis mb-1.5">备注说明</label>{isConfigDetail ? <div className="p-3 bg-surface-subtle border border-separator rounded text-body whitespace-pre-wrap">{remarks || '—'}</div> : <textarea rows={4} className="w-full p-2.5 text-body border border-outline rounded focus:outline-none focus:border-brand transition-colors resize-none" value={remarks} onChange={e => setRemarks(e.target.value)} placeholder="请输入备注说明（非必填）"/>}</div></div>
         </div>
-        {!isConfigDetail && <div className="pt-4 border-t border-separator flex items-center justify-end gap-3"><button className="btn-secondary" onClick={()=>setIsCreateConfigPage(false)}>取消</button><button className="ui-button px-4 py-2 text-body font-semibold text-brand bg-brand-subtle border border-brand/30 rounded hover:bg-brand-subtle/80 transition-colors flex items-center gap-1.5" onClick={()=>handleSaveConfig('草稿')}><Save className="w-3.5 h-3.5"/>保存草稿</button><button className="ui-button px-5 py-2 text-body font-semibold text-white bg-brand rounded hover:bg-brand-hover active:bg-brand-active transition-colors shadow-xs flex items-center gap-1.5" onClick={()=>handleSaveConfig('已发布')}><Send className="w-3.5 h-3.5"/>直接发布</button></div>}
+        {!isConfigDetail && <div className="ui-form-actions flex items-center justify-end"><button className="btn-secondary" onClick={()=>setIsCreateConfigPage(false)}>取消</button><button className="btn-secondary" onClick={()=>handleSaveConfig('草稿')}><Save className="w-3.5 h-3.5"/>保存草稿</button><button className="btn-primary" onClick={()=>handleSaveConfig('已发布')}><Send className="w-3.5 h-3.5"/>直接发布</button></div>}
 
       </div>
     </div>;
@@ -223,13 +230,8 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
   return (
     <div className="space-y-[16px]">
       {/* Title & Tabs */}
-      <div className="content-card ui-page-heading">
-        <div className="text-caption leading-[20px] text-muted">
-          数据合规验证管理 / 数据核验异常处置
-        </div>
-        <h2 className="text-page-title font-semibold leading-[28px] text-emphasis mt-1">
-          数据核验异常处置中心
-        </h2>
+      <div className="ui-page-header">
+        <PageHeading title="数据核验异常处置中心" />
 
         {/* Clean Underline Tabs */}
         <div className="ui-tabs" role="tablist">
@@ -338,7 +340,7 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
                         {rec.handleStatus === '整改中' && <span className="tag-warning">整改中</span>}
                         {rec.handleStatus === '已上报监管' && <span className="tag-info">已上报监管</span>}
                       </td>
-                      <td className="px-[12px] font-mono text-caption text-muted">
+                      <td className="px-[12px] font-mono text-body text-muted">
                         {rec.evidenceHash.substring(0, 8)}...
                       </td>
                       <td className="px-[12px] text-center">
@@ -389,7 +391,7 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
 <SearchField label="应用业务节点"><select aria-label="告警策略业务节点" className="ui-control w-full" value={configNode} onChange={e=>setConfigNode(e.target.value)}>{['全部',...new Set(configs.flatMap(c=>c.applicableNodes||[]))].map(x=><option key={x}>{x}</option>)}</select></SearchField>
 <SearchField label="策略状态"><select aria-label="告警策略状态" className="ui-control w-full" value={configStatus} onChange={e=>setConfigStatus(e.target.value)}>{['全部','草稿','生效中','已暂停'].map(x=><option key={x}>{x}</option>)}</select></SearchField>
 </SearchPanel></div><div className="content-card ui-list-card space-y-4">
-          <div className="ui-list-toolbar"><div className="text-body text-muted">共检索到 <span className="text-brand font-semibold">{filteredConfigs.length}</span> 条告警策略</div><button className="btn-primary" onClick={() => { setSelectedConfig(null); setIsConfigDetail(false); setRemarks(''); setSelectedProducts([]); setConfigForm({...configForm, policyName:'', triggerCondition:'',autoAction:'',applicableNodes:'',applicableProducts:'',verificationCases:'',escalationWorkflow:'',closureRequirements:''}); setStrategyRows([{id: 1, category: '产品下载超频', constraint: '', severity: '轻微异常', action: '告警通知'}]); setNodesOpen(false); setIsCreateConfigPage(true); }}>＋ 新增数据核验告警规则</button></div>
+          <div className="ui-list-toolbar"><div className="text-body text-muted">共检索到 <span className="text-brand font-semibold">{filteredConfigs.length}</span> 条告警策略</div><button className="btn-primary" onClick={() => { setSelectedConfig(null); setIsConfigDetail(false); setRemarks(''); setSelectedProducts([]); setConfigForm({...configForm, policyName:'', triggerCondition:'',autoAction:'',applicableNodes:'',applicableProducts:'',verificationCases:'',escalationWorkflow:'',closureRequirements:''}); setStrategyRows([{id: 1, category: '产品下载超频', constraint: '', severity: '轻微异常', action: '告警通知'}]); setNodesOpen(false); setIsCreateConfigPage(true); }}><Plus size={16}/>新增数据核验告警规则</button></div>
           <div className="border border-outline rounded min-w-0"><TableScroll columns={5}><table className="w-full text-left text-body"><thead className="bg-surface-subtle border-b border-outline text-emphasis font-semibold"><tr><th>告警策略名称</th><th>应用业务节点</th><th>关联数据产品</th><th>策略状态</th><th>操作</th></tr></thead><tbody className="divide-y divide-separator">{filteredConfigs.map(cfg=><tr key={cfg.id} className="hover:bg-surface-muted/60 transition-colors"><td className="font-semibold">{cfg.policyName || `${cfg.riskTier}核验告警策略`}</td><td>{(cfg.applicableNodes||[]).join('、') || '—'}</td><td>{(cfg.applicableProducts||[]).join('、') || '—'}</td><td><span className={cfg.publicationStatus === '草稿' ? 'tag-warning' : 'tag-success'}>{cfg.publicationStatus === '草稿' ? '草稿' : cfg.status}</span></td><td><div className="flex gap-3"><button className="btn-text" onClick={()=>handleOpenEditConfig(cfg, true)}>详情</button><button className="btn-text" onClick={()=>handleOpenEditConfig(cfg)}>编辑</button></div></td></tr>)}{filteredConfigs.length === 0 && <tr><td colSpan={5} className="py-12 text-center text-muted">暂无核验告警策略</td></tr>}</tbody></table></TableScroll></div>
           </div></div>
         </div>
@@ -438,7 +440,7 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
 
             <div>
               <div className="font-semibold text-emphasis mb-1.5 flex items-center gap-2">
-                <span className="w-[3px] h-[14px] bg-brand"></span>
+                <span className="w-1 h-3 bg-brand"></span>
                 <span>异常特征与触发证据</span>
               </div>
               <p className="p-3 bg-error-subtle rounded-[4px] text-status-error leading-[22px]">
@@ -448,7 +450,7 @@ export const DataVerificationExceptionView: React.FC<Props> = ({
 
             <div>
               <div className="font-semibold text-emphasis mb-1.5 flex items-center gap-2">
-                <span className="w-[3px] h-[14px] bg-brand"></span>
+                <span className="w-1 h-3 bg-brand"></span>
                 <span>系统已执行措施</span>
               </div>
               <p className="p-3 bg-surface-subtle rounded-[4px] border border-separator text-emphasis">

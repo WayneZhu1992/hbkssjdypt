@@ -126,12 +126,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
-      className={`platform-sidebar bg-navigation border-r border-separator flex flex-col shrink-0 select-none transition-all duration-200 ${
+      className={`platform-sidebar bg-navigation flex flex-col shrink-0 select-none transition-all duration-200 ${
         collapsed ? 'w-[64px]' : 'w-[var(--width-sidebar)]'
       }`}
     >
       {/* Nav Menu */}
-      <nav className="py-3 flex-1 overflow-y-auto">
+      <nav className="flex-1 overflow-y-auto">
         {menuGroups.map((group) => {
           const isOpen = openGroups[group.key];
           const hasActiveChild = group.items.some((item) => item.key === activeSubMenu);
@@ -147,15 +147,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onSelectSubMenu(group.items[0].key);
                   }}
                   title={group.title}
-                  className={`w-[44px] h-[44px] mx-auto flex items-center justify-center rounded-[4px] transition-colors relative cursor-pointer ${
+                  className={`w-[44px] mx-auto flex items-center justify-center rounded-[4px] transition-colors relative cursor-pointer ${
                     hasActiveChild
-                      ? 'bg-brand-subtle text-brand'
+                      ? 'bg-surface-muted text-emphasis'
                       : 'text-copy hover:bg-surface-muted hover:text-emphasis'
                   }`}
                 >
                   <GroupIcon className="w-[20px] h-[20px]" />
                   {hasActiveChild && (
-                    <span className="absolute left-0 top-[10px] bottom-[10px] w-[3px] bg-brand rounded-r-xs" />
+                    <span className="absolute left-0 top-[10px] bottom-[10px] w-1 bg-status-info rounded-r-xs" />
                   )}
                 </button>
               </div>
@@ -163,35 +163,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
           }
 
           return (
-            <div key={group.key} className="mb-1">
-              {/* Level 1 Item: 44px height, pl-[20px] pr-[16px], icon 20px, gap 12px */}
+            <div key={group.key} className="nav-group">
               <button
                 type="button"
                 onClick={() => toggleGroup(group.key)}
-                className={`w-full h-[44px] flex items-center justify-between pl-[20px] pr-[16px] text-body leading-[22px] transition-colors text-left cursor-pointer ${
+                className={`w-full flex items-center justify-between pl-4 pr-2 text-body leading-[22px] transition-colors text-left cursor-pointer ${
                   hasActiveChild
                     ? 'font-semibold text-emphasis'
                     : 'font-normal text-copy hover:bg-surface-muted hover:text-emphasis'
                 }`}
               >
-                <div className="flex items-center gap-[12px] truncate">
+                <div className="flex items-center gap-2 truncate">
                   <GroupIcon
                     className={`w-[20px] h-[20px] shrink-0 ${
-                      hasActiveChild ? 'text-brand' : 'text-copy'
+                      hasActiveChild ? 'text-emphasis' : 'text-copy'
                     }`}
                   />
                   <span className="truncate">{group.title}</span>
                 </div>
                 {isOpen ? (
-                  <ChevronDown className="w-[14px] h-[14px] text-muted shrink-0" />
+                  <ChevronDown className="w-[14px] h-[14px] rotate-180 shrink-0" />
                 ) : (
-                  <ChevronRight className="w-[14px] h-[14px] text-muted shrink-0" />
+                  <ChevronRight className="w-[14px] h-[14px] rotate-90 shrink-0" />
                 )}
               </button>
 
-              {/* Submenu: 42px height, 14px font, active left 3px indicator, pl-[48px], no icon, no red badge */}
               {isOpen && (
-                <div className="space-y-[2px]">
+                <div className="nav-children">
                   {group.items.map((item) => {
                     const isActive = item.key === activeSubMenu;
 
@@ -200,14 +198,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         key={item.key}
                         type="button"
                         onClick={() => onSelectSubMenu(item.key)}
-                        className={`w-full h-[42px] flex items-center pl-[48px] pr-[16px] text-body leading-[22px] transition-all text-left relative cursor-pointer ${
+                        className={`w-full flex items-center pl-[44px] pr-2 text-body leading-[22px] transition-all text-left relative cursor-pointer ${
                           isActive
-                            ? 'bg-brand-subtle text-brand font-semibold'
+                            ? 'bg-surface-muted text-emphasis font-semibold'
                             : 'text-copy hover:bg-surface-muted hover:text-emphasis'
                         }`}
                       >
                         {isActive && (
-                          <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-brand" />
+                          <span className="absolute left-0 top-0 bottom-0 w-1 bg-status-info" />
                         )}
                         <span className="truncate">{item.label}</span>
                       </button>
@@ -221,12 +219,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       {/* Sidebar Bottom Collapse Toggle */}
-      <div className="h-[48px] border-t border-separator flex items-center px-3 shrink-0 bg-navigation">
+      <div className="h-[40px] flex items-center px-3 shrink-0 bg-navigation">
         <button
           type="button"
           onClick={() => setCollapsed(!collapsed)}
           className={`h-[36px] flex items-center gap-2 rounded-[4px] text-copy hover:text-brand hover:bg-surface-muted transition-colors cursor-pointer ${
-            collapsed ? 'w-full justify-center px-0' : 'w-full px-2'
+            collapsed ? 'w-full justify-center px-0' : 'w-full px-1'
           }`}
           title={collapsed ? '展开侧边栏' : '折叠侧边栏'}
         >

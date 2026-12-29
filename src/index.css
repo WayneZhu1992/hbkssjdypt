@@ -1,44 +1,45 @@
 @import "tailwindcss";
 
-/* Shared design tokens. Brand and semantic colors follow the supplied Figma/UI spec. */
+/* 楚数智联区域节点 · screenshot palette, see UI_DESIGN_TOKENS.md */
 :root {
   color-scheme: light;
-
-  /* Brand and semantic colors */
-  --color-primary: #4C6AFF;
-  --color-primary-hover: #6680FF; /* project supplement: hover shade derived from brand blue */
-  --color-primary-active: #3D55E6; /* project supplement: pressed shade derived from brand blue */
-  --color-primary-subtle: rgb(76 106 255 / 8%);
-  /* Figma topbar 5012:9261 gradient, composited over a white surface. */
-  --background-topbar: linear-gradient(90deg, #405BE1 12.02%, rgb(97 149 255 / 71%) 51.338%, rgb(255 255 255 / 40%) 100%), #FFFFFF;
-  --background-topbar-compact: linear-gradient(120deg, #405BE1, #6195FF); /* project supplement: retain white-text contrast on narrow screens */
-  --color-logo-accent: #A4F1DB; /* project supplement: decorative node color */
-  --color-topbar-notice: #22315E; /* project supplement: readable text on the gradient midpoint */
-  --color-info: #4C6AFF;
-  --color-success: #08CB94;
-  --color-warning: #F79D08;
-  --color-error: #F04134;
-  --color-info-bg: rgb(76 106 255 / 8%);
-  --color-success-bg: rgb(8 203 148 / 8%);
-  --color-warning-bg: rgb(247 157 8 / 8%);
-  --color-error-bg: rgb(240 65 52 / 8%);
-  --color-info-border: rgb(76 106 255 / 40%);
-  --color-success-border: rgb(8 203 148 / 40%);
-  --color-warning-border: rgb(247 157 8 / 40%);
-  --color-error-border: rgb(240 65 52 / 40%);
+  --background-topbar: #205AB6;
+  --color-topbar-notice: rgb(255 255 255 / 90%);
+  --color-logo-accent: #A4F1DB;
+  --color-primary: #0252D9;
+  --color-link: #0F70E0;
+  --color-primary-hover: #266CE4; /* project supplement */
+  --color-primary-active: #003CAB; /* project supplement */
+  --color-primary-subtle: #EEF5FC;
+  --color-info: #0176D9;
+  --color-success: #14C5A5;
+  --color-warning: #FFAD0D;
+  --color-error: #E34D59;
+  --color-info-bg: var(--color-primary-subtle);
+  --color-success-bg: #F0FBF9;
+  --color-warning-bg: #FFFAF0;
+  --color-error-bg: #FFF1F2;
+  --color-info-border: #98C4EF;
+  --color-success-border: #A1E6D8;
+  --color-warning-border: #FFDC9F;
+  --color-error-border: #F3B8BC;
+  --color-row-divider: #F0F0F0;
+  --color-chart-grid: #E0E6F1;
+  --color-detail-label: #999;
+  --color-page-description: #51677D;
 
   /* Neutral palette */
   --color-text-title: #121212;
-  --color-text-strong: #292929;
+  --color-text-strong: #2B2B2B;
   --color-text-body: #595959;
   --color-text-secondary: #888888;
   --color-text-disabled: #B7B7B7;
-  --color-border: #D0D0D0;
+  --color-border: #D9D9D9;
   --color-divider: #E7E7E7;
-  --color-page-bg: #F6F6F6;
+  --color-page-bg: #F5F5F5;
   --color-bg-muted: #F6F6F6;
   --color-bg-subtle: #FAFAFA;
-  --color-sidebar-bg: #FAFAFA;
+  --color-sidebar-bg: #FFFFFF;
   --color-container-bg: #FFFFFF;
   --color-table-header-bg: #FAFAFA;
 
@@ -50,7 +51,7 @@
   --font-size-body: 14px;
   --font-size-body-large: 16px;
   --font-size-section: 18px;
-  --font-size-page-title: 20px;
+  --font-size-page-title: 18px;
   --font-size-heading: 24px;
   --font-size-display: 30px;
   --font-size-display-large: 38px;
@@ -58,7 +59,7 @@
   --line-height-body: 22px;
   --line-height-body-large: 24px;
   --line-height-section: 26px;
-  --line-height-page-title: 28px;
+  --line-height-page-title: 26px;
   --line-height-heading: 32px;
   --line-height-display: 38px;
   --line-height-display-large: 46px;
@@ -78,12 +79,14 @@
   --space-half: 2px;
   --space-18: 72px;
   --space-20: 80px;
-  --radius-small: 2px;
-  --radius-control: 4px;
-  --radius-container: 6px;
+  --radius-small: 0px;
+  --radius-control: 6px;
+  --radius-container: 0px;
+  --radius-popup: 4px;
+  --radius-button: 0px;
   --radius-pill: 9999px;
   --border-width-default: 1px;
-  --shadow-card: 0 1px 3px rgb(18 18 18 / 4%); /* project supplement: light card shadow */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 9%); /* project supplement: light card shadow */
   --shadow-card-hover: 0 4px 12px rgb(18 18 18 / 8%); /* project supplement: card hover */
   --shadow-popover: 0 8px 24px rgb(18 18 18 / 12%); /* project supplement: overlay shadow */
   --shadow-tooltip: 0 2px 8px rgb(18 18 18 / 12%); /* project supplement: tooltip shadow */
@@ -94,13 +97,14 @@
   --height-button: 32px;
   --height-button-large: 40px;
   --height-button-xlarge: 48px;
-  --height-tag: 20px;
+  --height-tag: 24px;
   --height-table-header: 48px;
   --height-table-row: 48px;
   --height-pagination: 32px;
-  --height-nav-row: 44px;
-  --height-topbar: 80px; /* existing project shell size, preserved */
-  --width-sidebar: 208px; /* existing project width, preserved for long menu names */
+  --height-nav-row: 40px;
+  --height-tab: 46px;
+  --height-topbar: 78px;
+  --width-sidebar: 200px;
   --height-textarea: 64px;
 }
 
@@ -214,7 +218,7 @@ textarea:focus-visible,
   gap: var(--space-2);
   border-width: var(--border-width-default);
   border-style: solid;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-button);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
@@ -282,7 +286,7 @@ textarea:focus-visible,
   justify-content: center;
   gap: var(--space-1);
   padding: 0 var(--space-1);
-  color: var(--color-primary);
+  color: var(--color-link);
   background: transparent;
   border: 0;
   font-size: var(--font-size-body);
@@ -400,9 +404,9 @@ textarea:focus-visible,
 .content-card {
   min-width: 0;
   padding: var(--space-5);
-  color: var(--color-text-body);
+  color: var(--color-text-strong);
   background-color: var(--color-container-bg);
-  border: var(--border-width-default) solid var(--color-divider);
+  border: 0;
   border-radius: var(--radius-container);
   box-shadow: var(--shadow-card);
 }
@@ -417,9 +421,11 @@ textarea:focus-visible,
 .tag-success,
 .tag-warning,
 .tag-error,
+.tag-default,
 .tag-neutral,
 .ui-status {
   display: inline-flex;
+  height: var(--height-tag);
   min-height: var(--height-tag);
   align-items: center;
   gap: var(--space-1);
@@ -427,6 +433,7 @@ textarea:focus-visible,
   border: var(--border-width-default) solid transparent;
   border-radius: var(--radius-small);
   font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-emphasis);
   line-height: var(--line-height-caption);
   white-space: nowrap;
 }
@@ -455,6 +462,7 @@ textarea:focus-visible,
   border-color: var(--color-error-border);
 }
 
+.tag-default,
 .tag-neutral {
   color: var(--color-text-body);
   background: var(--color-bg-muted);

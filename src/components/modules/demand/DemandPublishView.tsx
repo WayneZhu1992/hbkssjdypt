@@ -1,3 +1,4 @@
+import { PageHeading } from '../../common/PageHeading';
 import { SearchPanel, SearchField, useSearchFilters } from '../../common/SearchPanel';
 import { TableScroll } from '../../common/TableScroll';
 import React, { useState } from 'react';
@@ -190,22 +191,12 @@ export const DemandPublishView: React.FC<Props> = ({
 
   return (
     <div className="space-y-[16px]">
-      {/* Title */}
-      <div className="content-card flex items-center justify-between">
-        <div>
-          <div className="text-caption leading-[20px] text-muted">
-            数据需求管理 / 数据需求发布
-          </div>
-          <h2 className="text-page-title font-semibold leading-[28px] text-emphasis mt-1">
-            跨省数据需求申报中心
-          </h2>
-        </div>
-
+      <PageHeading title="跨省数据需求申报中心" actions={
         <button onClick={handleOpenAdd} className="btn-primary">
           <Plus className="w-4 h-4" />
           <span>提报跨省数据需求</span>
         </button>
-      </div>
+      } />
 
       {/* Filter Zone */}
       <div className="content-card ui-filter-card"><SearchPanel label="列表筛选" onSearch={()=>{searchFilters.search();setPage(1);}} onReset={()=>{setSearchQuery('');setStatusFilter('全部');setProvinceFilter('全部');searchFilters.reset();setPage(1);}} ><SearchField label="关键词"><input

@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { ChevronDown, RotateCcw, Search } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 /** Keep form edits separate from the conditions used by lists and exports. */
 export function useSearchFilters<T extends Record<string, string>>(draft: T) {
@@ -41,9 +41,9 @@ export function SearchPanel({ children, onSearch, onReset, label = '列表筛选
       {fields.map((field, index) => <div key={index} className="ui-search-item" hidden={collapsible && !expanded && index >= columns}>{field}</div>)}
     </div>
     <div className="ui-search-actions">
-      <button type="submit" className="btn-primary"><Search size={16}/>查询</button>
-      <button type="button" className="btn-secondary" onClick={onReset}><RotateCcw size={16}/>重置</button>
       {collapsible && <button type="button" className="btn-text" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}>{expanded ? '收起' : '展开'}<ChevronDown size={16} className={expanded ? 'rotate-180' : ''}/></button>}
+      <button type="button" className="btn-secondary" onClick={onReset}>重置</button>
+      <button type="submit" className="btn-primary">查询</button>
     </div>
   </form>;
 }

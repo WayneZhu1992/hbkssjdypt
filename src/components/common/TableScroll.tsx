@@ -17,12 +17,17 @@ function hasControl(node: React.ReactNode): boolean {
 }
 
 function columnWidth(label: string): number {
-  if (/名称|主体|机构|产品$|业务节点|上报节点|平台$|关联策略|匹配定价策略/.test(label)) return 240;
-  if (/说明|内容|依据|建议|原因|特征|规则|清单|字段|要求|质量|服务内容|摘要/.test(label)) return 280;
-  if (/时间|日期|时间戳|编号|标识|流水|TraceID|期限/.test(label)) return 210;
-  if (/地域|省份|周期|风险类型/.test(label)) return 180;
-  if (/操作/.test(label)) return 200;
-  return Math.max(140, label.length * 14 + 40);
+  // Minimum readable widths; remaining space is distributed by the table.
+  if (/^序号$/.test(label) || !label) return 48;
+  if (/^操作$/.test(label)) return 168; // Four two-character links, gaps and cell padding.
+  if (label === '约束条件') return 280;
+  if (/^(异常分级|处置措施)$/.test(label)) return 164;
+  if (/时间|日期|时间戳|期限/.test(label)) return 164;
+  if (/编号|标识|流水|TraceID/.test(label)) return 158;
+  if (/名称|主体|机构|产品$|业务节点|上报节点|平台$|关联策略|匹配定价策略/.test(label)) return 176;
+  if (/说明|内容|依据|建议|原因|特征|规则|清单|字段|要求|摘要/.test(label)) return 186;
+  if (/地域|省份|周期|风险类型|操作人/.test(label)) return 130;
+  return Math.max(96, label.length * 14 + 28);
 }
 
 // Keep interactive cells intact; only read-only values receive ellipsis and a tooltip.
@@ -32,7 +37,8 @@ function formatTable(table: React.ReactElement<ContentProps>): React.ReactElemen
     return React.Children.map(node, child => {
       if (!React.isValidElement<ContentProps>(child)) return child;
       if (child.type === 'th') {
-        const width = columnWidth(textContent(child.props.children));
+        const label = textContent(child.props.children);
+        const width = Math.max(columnWidth(label), label.length * 14 + 24);
         widths.push(width);
         return React.cloneElement(child, { style: { ...child.props.style, width, minWidth: width } });
       }

@@ -1,3 +1,4 @@
+import { PageHeading } from '../../common/PageHeading';
 import { SearchPanel, SearchField, useSearchFilters } from '../../common/SearchPanel';
 import { TableScroll } from '../../common/TableScroll';
 import React, { useState } from 'react';
@@ -416,75 +417,52 @@ export const DataPurposeReviewView: React.FC<Props> = ({
   if (viewMode === 'create' || viewMode === 'edit') {
     return (
       <div className="space-y-4">
-        {/* Breadcrumb & Navigation */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-caption text-muted">
-            <span>数据合规验证管理</span>
-            <span>/</span>
-            <span
-              className="hover:text-brand cursor-pointer"
-              onClick={() => setViewMode('list')}
-            >
-              数据用途合规审查
-            </span>
-            <span>/</span>
-            <span className="text-emphasis font-semibold">
-              {viewMode === 'create' ? '新建用途审查策略' : '编辑用途审查策略'}
-            </span>
-          </div>
-          <button
-            onClick={() => setViewMode('list')}
-            className="ui-button flex items-center gap-1.5 px-3 py-1.5 text-body text-copy bg-white border border-outline rounded hover:bg-surface-muted transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            返回列表
-          </button>
-        </div>
-
-        {/* Page Title Header */}
-        <div className="content-card">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-page-title font-semibold text-emphasis">
-                {viewMode === 'create' ? '新建用途审查策略' : '编辑用途审查策略'}
-              </h1>
-              <p className="text-caption text-muted mt-1">
-                根据国家法律法规与跨省数据要素安全流通规范，配置业务节点在产品登记、订阅与交付全周期的用途约束与联动处置规则。
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-body text-copy">当前启用状态：</span>
-              <button
-                type="button"
-                onClick={() =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    status: prev.status === '启用' ? '停用' : '启用'
-                  }))
-                }
-                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                  formData.status === '启用' ? 'bg-brand' : 'bg-outline'
-                }`}
-              >
-                <span
-                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-                    formData.status === '启用' ? 'translate-x-4' : 'translate-x-0.5'
+        <PageHeading
+          title={viewMode === 'create' ? '新建用途审查策略' : '编辑用途审查策略'}
+          description="根据国家法律法规与跨省数据要素安全流通规范，配置业务节点在产品登记、订阅与交付全周期的用途约束与联动处置规则。"
+          actions={
+            <>
+              <div className="flex items-center gap-2">
+                <span className="text-body text-copy">当前启用状态：</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      status: prev.status === '启用' ? '停用' : '启用'
+                    }))
+                  }
+                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                    formData.status === '启用' ? 'bg-brand' : 'bg-outline'
                   }`}
-                />
-              </button>
-              <span
-                className={`text-body font-semibold ${
-                  formData.status === '启用' ? 'text-status-success' : 'text-muted'
-                }`}
+                >
+                  <span
+                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                      formData.status === '启用' ? 'translate-x-4' : 'translate-x-0.5'
+                    }`}
+                  />
+                </button>
+                <span
+                  className={`text-body font-semibold ${
+                    formData.status === '启用' ? 'text-status-success' : 'text-muted'
+                  }`}
+                >
+                  {formData.status}
+                </span>
+              </div>
+              <button
+                onClick={() => setViewMode('list')}
+                className="btn-secondary"
               >
-                {formData.status}
-              </span>
-            </div>
-          </div>
-        </div>
+                <ArrowLeft className="w-3.5 h-3.5" />
+                返回列表
+              </button>
+            </>
+          }
+        />
 
         {/* Form Container */}
-        <div className="bg-white p-6 border border-separator rounded space-y-6">
+        <div className="content-card space-y-6">
           {/* Section 1: 基本策略定义 */}
           <div>
             <div className="flex items-center gap-2 pb-3 border-b border-separator mb-5">
@@ -494,7 +472,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
 
             <div className="space-y-4">
               {/* Field 1: 数据用途合规审查策略名称 */}
-              <div>
+              <div className="ui-form-row">
                 <label className="block text-body font-semibold text-emphasis mb-1.5">
                   数据用途合规审查策略名称 <span className="text-status-error">*</span>
                 </label>
@@ -508,7 +486,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
               </div>
 
               {/* Field 2: 应用的业务节点 */}
-              <div>
+              <div className="ui-form-row">
                 <label className="block text-body font-semibold text-emphasis mb-1.5">
                   应用的业务节点 <span className="text-status-error">*</span>
                 </label>
@@ -517,18 +495,18 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                 <div className="relative w-full">
                   <div
                     onClick={() => setIsNodeDropdownOpen(!isNodeDropdownOpen)}
-                    className="w-full min-h-8 p-1.5 text-body border border-outline rounded bg-white flex flex-wrap items-center justify-between gap-1 cursor-pointer hover:border-brand transition-colors"
+                    className="ui-node-select"
                   >
                     <div className="flex flex-wrap items-center gap-1.5 flex-1">
                       {formData.appliedNodes.length === 0 ? (
-                        <span className="text-disabled px-1.5">
+                        <span className="text-disabled">
                           请下拉勾选该策略要应用到的业务节点...
                         </span>
                       ) : (
                         formData.appliedNodes.map((node) => (
                           <span
                             key={node}
-                            className="ui-status inline-flex items-center gap-1 bg-brand-subtle text-brand text-body px-2 py-0.5 rounded border border-brand/20"
+                            className="ui-status text-brand"
                             onClick={(e) => {
                               e.stopPropagation();
                               toggleNodeSelection(node);
@@ -599,7 +577,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
               </div>
 
               {/* Field 3: 产品调用业务场景 - 仅单选就够了，不需要输入内容 */}
-              <div>
+              <div className="ui-form-row">
                 <label className="block text-body font-semibold text-emphasis mb-1.5">
                   产品调用业务场景 <span className="text-status-error">*</span>
                 </label>
@@ -710,7 +688,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={handleAddCustomNegative}
-                      className="ui-button px-3.5 h-8 text-body bg-brand-subtle text-brand border border-brand/40 rounded hover:bg-brand-subtle/80 transition-colors font-semibold flex items-center gap-1"
+                      className="btn-secondary"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       添加条款
@@ -720,7 +698,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
 
                 {/* 选项 2: 调用第三方专业机构数据 */}
                 <div className="border border-outline rounded p-4 bg-white hover:border-disabled transition-colors space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-separator">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-separator">
                     <div className="flex items-center gap-2">
                       <div className="w-2 h-2 rounded-full bg-status-success" />
                       <span className="text-body font-semibold text-emphasis">
@@ -752,7 +730,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
 
                   <div className="flex flex-wrap items-center justify-between gap-3 bg-surface-subtle p-3 rounded border border-separator">
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Database className="w-4 h-4 text-status-success" />
                         <span className="text-body font-semibold text-emphasis">
                           {formData.useThirdPartyData
@@ -760,7 +738,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                             : '未开启第三方专业知识库调用'}
                         </span>
                         {formData.useThirdPartyData && (
-                          <span className="text-caption bg-success-subtle text-status-success px-1.5 py-0.2 rounded border border-success-outline">
+                          <span className="tag-success">
                             已接入·实时同步
                           </span>
                         )}
@@ -770,7 +748,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => setIsThirdPartyPreviewOpen(true)}
-                      className="ui-button px-3 py-1.5 text-body text-brand bg-white border border-brand rounded hover:bg-brand-subtle transition-colors flex items-center gap-1.5 font-semibold shrink-0 shadow-xs"
+                      className="btn-secondary max-w-full"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       调用第三方专业知识库 / 访问预览
@@ -780,14 +758,14 @@ export const DataPurposeReviewView: React.FC<Props> = ({
 
                 {/* 选项 3: 上传规则文件 */}
                 <div className="border border-outline rounded p-4 bg-white hover:border-disabled transition-colors space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-separator">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-separator">
                     <div className="flex items-center gap-2">
                       <div className="w-2 h-2 rounded-full bg-status-warning" />
                       <span className="text-body font-semibold text-emphasis">上传规则文件</span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between p-3 bg-surface-subtle border border-separator rounded">
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-surface-subtle border border-separator rounded">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded bg-brand-subtle flex items-center justify-center text-brand">
                         {formData.uploadedFileName?.endsWith('.xlsx') ? (
@@ -797,10 +775,10 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                         )}
                       </div>
                       <div>
-                        <div className="text-body font-semibold text-emphasis flex items-center gap-2">
+                        <div className="text-body font-semibold text-emphasis flex flex-wrap items-center gap-2">
                           <span>{formData.uploadedFileName || '未上传规则文件'}</span>
                           {formData.uploadedFileName && (
-                            <span className="text-caption text-status-success bg-success-subtle px-1.5 py-0.2 rounded">
+                            <span className="tag-success">
                               解析就绪
                             </span>
                           )}
@@ -814,7 +792,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <label className="ui-button cursor-pointer px-3 py-1.5 text-body text-white bg-brand hover:bg-brand-hover rounded transition-colors flex items-center gap-1.5 font-semibold shadow-xs">
+                      <label className="btn-primary">
                         <Upload className="w-3.5 h-3.5" />
                         <span>{formData.uploadedFileName ? '重新上传规则文件' : '点击上传本地知识库文件'}</span>
                         <input
@@ -1004,7 +982,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
               <div className="w-1 h-4 bg-brand rounded-sm" />
               <h2 className="ui-section-title font-semibold text-emphasis">备注说明</h2>
             </div>
-            <div>
+            <div className="ui-form-row">
               <label className="block text-body font-semibold text-emphasis mb-1.5">
                 备注说明
               </label>
@@ -1019,18 +997,18 @@ export const DataPurposeReviewView: React.FC<Props> = ({
           </div>
 
           {/* Action Bar - 底部按钮为：取消并返回、保存草稿、确定发布 */}
-          <div className="pt-4 border-t border-separator flex items-center justify-end gap-3">
+          <div className="ui-form-actions flex items-center justify-end">
             <button
               type="button"
               onClick={() => setViewMode('list')}
-              className="ui-button px-4 py-2 text-body font-semibold text-copy bg-white border border-outline rounded hover:bg-surface-muted transition-colors"
+              className="btn-secondary"
             >
               取消并返回
             </button>
             <button
               type="button"
               onClick={() => handleSavePolicy('停用')}
-              className="ui-button px-4 py-2 text-body font-semibold text-brand bg-brand-subtle border border-brand/30 rounded hover:bg-brand-subtle/80 transition-colors flex items-center gap-1.5"
+              className="btn-secondary"
             >
               <Save className="w-3.5 h-3.5" />
               保存草稿
@@ -1038,7 +1016,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => handleSavePolicy('启用')}
-              className="ui-button px-5 py-2 text-body font-semibold text-white bg-brand rounded hover:bg-brand-hover active:bg-brand-active transition-colors shadow-xs flex items-center gap-1.5"
+              className="btn-primary"
             >
               <Send className="w-3.5 h-3.5" />
               确定发布
@@ -1101,7 +1079,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                       {selectedKnowledgeBaseForPreview.syncTime}
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 bg-success-subtle text-status-success rounded border border-success-outline font-semibold text-caption">
+                  <span className="tag-success">
                     已获跨省授权调用
                   </span>
                 </div>
@@ -1149,7 +1127,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                       'success'
                     );
                   }}
-                  className="ui-button px-4 py-1.5 text-body text-white bg-brand rounded hover:bg-brand-hover"
+                  className="btn-primary"
                 >
                   确认为策略联动源
                 </button>
@@ -1167,69 +1145,42 @@ export const DataPurposeReviewView: React.FC<Props> = ({
   if (viewMode === 'detail' && selectedRule) {
     return (
       <div className="space-y-4">
-        {/* Breadcrumb & Navigation */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-caption text-muted">
-            <span>数据合规验证管理</span>
-            <span>/</span>
-            <span
-              className="hover:text-brand cursor-pointer"
-              onClick={() => setViewMode('list')}
-            >
-              数据用途合规审查
-            </span>
-            <span>/</span>
-            <span className="text-emphasis font-semibold">策略详情</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => handleOpenEditPage(selectedRule)}
-              className="ui-button flex items-center gap-1.5 px-3 py-1.5 text-body text-white bg-brand rounded hover:bg-brand-hover transition-colors shadow-xs"
-            >
-              <Edit2 className="w-3.5 h-3.5" />
-              编辑此策略
-            </button>
-            <button
-              onClick={() => setViewMode('list')}
-              className="ui-button flex items-center gap-1.5 px-3 py-1.5 text-body text-copy bg-white border border-outline rounded hover:bg-surface-muted transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              返回列表
-            </button>
-          </div>
-        </div>
-
-        {/* Detail Header Banner */}
-        <div className="content-card">
-          <div className="flex items-start justify-between">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-page-title font-semibold text-emphasis">
-                  {selectedRule.policyName}
-                </h1>
-                <span className="text-body px-2 py-0.5 bg-surface-muted text-copy border border-outline rounded font-mono">
-                  {selectedRule.ruleCode}
-                </span>
-                <span
-                  className={`text-body px-2 py-0.5 rounded font-semibold ${
-                    selectedRule.status === '启用'
-                      ? 'bg-success-subtle text-status-success border border-success-outline'
-                      : 'bg-muted/10 text-muted border border-muted/20'
-                  }`}
-                >
-                  {selectedRule.status}
-                </span>
-              </div>
-              <div className="flex items-center gap-4 text-body text-muted mt-2">
-                <span>更新时间：{selectedRule.updateTime}</span>
-                <span>操作人：{selectedRule.operator}</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        <PageHeading
+          title={selectedRule.policyName}
+          status={
+            <>
+              <span className="tag-neutral font-mono">{selectedRule.ruleCode}</span>
+              <span className={selectedRule.status === '启用' ? 'tag-success' : 'tag-neutral'}>{selectedRule.status}</span>
+            </>
+          }
+          description={
+            <>
+              <span>更新时间：{selectedRule.updateTime}</span>
+              <span>操作人：{selectedRule.operator}</span>
+            </>
+          }
+          actions={
+            <>
+              <button
+                onClick={() => setViewMode('list')}
+                className="btn-secondary"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                返回列表
+              </button>
+              <button
+                onClick={() => handleOpenEditPage(selectedRule)}
+                className="btn-primary"
+              >
+                <Edit2 className="w-3.5 h-3.5" />
+                编辑此策略
+              </button>
+            </>
+          }
+        />
 
         {/* Detail Content Sections */}
-        <div className="bg-white p-6 border border-separator rounded space-y-6">
+        <div className="content-card space-y-6">
           {/* 基本与节点 */}
           <div>
             <div className="flex items-center gap-2 pb-2.5 border-b border-separator mb-3">
@@ -1243,7 +1194,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                   {selectedRule.appliedNodes.map((node) => (
                     <span
                       key={node}
-                      className="ui-status inline-flex items-center gap-1 bg-white text-emphasis px-2 py-0.5 rounded border border-outline"
+                      className="ui-status text-emphasis"
                     >
                       <Building2 className="w-3 h-3 text-brand" />
                       {node}
@@ -1253,7 +1204,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
               </div>
               <div className="p-3 bg-surface-subtle border border-separator rounded">
                 <span className="text-muted block mb-1.5 font-semibold">产品调用业务场景模式：</span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-brand-subtle text-brand rounded border border-brand/20 font-semibold">
+                <span className="tag-info">
                   {selectedRule.scenarioType}
                 </span>
               </div>
@@ -1405,14 +1356,8 @@ export const DataPurposeReviewView: React.FC<Props> = ({
   // ==========================================
   return (
     <div className="space-y-4">
-      <div className="content-card ui-page-heading">
-      {/* Page Header (No button here; button belongs strictly to the Tab 1 configuration card) */}
-      <div>
-        <h1 className="text-page-title font-semibold text-emphasis">数据用途合规审查</h1>
-        <p className="text-caption text-muted mt-1">
-          针对跨省数据调用的产品登记、产品订阅与产品交付环节，依据国家合规知识库与负面清单实施用途审查及分级违约处置
-        </p>
-      </div>
+      <div className="ui-page-header">
+        <PageHeading title="数据用途合规审查" description="针对跨省数据调用的产品登记、产品订阅与产品交付环节，依据国家合规知识库与负面清单实施用途审查及分级违约处置" />
 
       {/* Tabs */}
       <div className="ui-tabs" role="tablist">
@@ -1478,7 +1423,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
               </div>
               <button
                 onClick={handleOpenCreatePage}
-                className="ui-button flex items-center gap-1.5 px-3.5 py-1.5 text-body text-white bg-brand rounded hover:bg-brand-hover active:bg-brand-active transition-colors shadow-xs"
+                className="btn-primary"
               >
                 <Plus className="w-3.5 h-3.5" />
                 新建用途审查策略
@@ -1562,16 +1507,14 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => handleOpenDetailPage(rule)}
-                            className="ui-text-action text-brand hover:underline flex items-center gap-0.5 text-body"
+                            className="btn-text"
                           >
-                            <Eye className="w-3 h-3" />
                             详情
                           </button>
                           <button
                             onClick={() => handleOpenEditPage(rule)}
-                            className="ui-text-action text-copy hover:text-brand flex items-center gap-0.5 text-body"
+                            className="btn-text"
                           >
-                            <Edit2 className="w-3 h-3" />
                             编辑
                           </button>
                           <button
@@ -1581,9 +1524,8 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                                 showToast('策略已移除', 'info');
                               }
                             }}
-                            className="ui-text-action text-status-error hover:underline flex items-center gap-0.5 text-body"
+                            className="btn-text-danger"
                           >
-                            <Trash2 className="w-3 h-3" />
                             删除
                           </button>
                         </div>
@@ -1685,7 +1627,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                         {rec.matchedPolicyName}
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className="px-1.5 py-0.5 bg-brand-subtle text-brand rounded border border-brand/20 text-caption">
+                        <span className="tag-info">
                           {rec.stage}
                         </span>
                       </td>
@@ -1732,9 +1674,8 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                             setSelectedRecord(rec);
                             setIsRecordDetailOpen(true);
                           }}
-                          className="ui-text-action text-brand hover:underline flex items-center gap-0.5 text-body ml-auto"
+                          className="btn-text"
                         >
-                          <Eye className="w-3 h-3" />
                           查看详情
                         </button>
                       </td>
@@ -1768,7 +1709,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
               <div>
                 <span className="text-muted mr-2">违约评级：</span>
                 <span
-                  className={`font-semibold px-2 py-0.5 rounded ${
+                  className={`ui-status ${
                     selectedRecord.breachLevel === '合规通过'
                       ? 'bg-success-subtle text-status-success'
                       : selectedRecord.breachLevel === '初级违约'
@@ -1881,14 +1822,14 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                   setDisposalRemark(selectedRecord.disposalRemark || '');
                   setIsDisposalModalOpen(true);
                 }}
-                className="ui-button px-3 py-1.5 text-body text-brand bg-brand-subtle border border-brand/30 rounded hover:bg-brand-subtle/80 transition-colors"
+                className="btn-secondary"
               >
                 人工下发/变更处置动作
               </button>
               <button
                 type="button"
                 onClick={() => setIsRecordDetailOpen(false)}
-                className="ui-button px-4 py-1.5 text-body text-copy bg-white border border-outline rounded hover:bg-surface-muted transition-colors"
+                className="btn-secondary"
               >
                 关闭
               </button>
@@ -1944,7 +1885,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setIsDisposalModalOpen(false)}
-                className="ui-button px-3 py-1.5 text-body text-copy bg-white border border-outline rounded hover:bg-surface-muted"
+                className="btn-secondary"
               >
                 取消
               </button>
@@ -1960,7 +1901,7 @@ export const DataPurposeReviewView: React.FC<Props> = ({
                   setIsDisposalModalOpen(false);
                   showToast('处置动作已下发并存证', 'success');
                 }}
-                className="ui-button px-4 py-1.5 text-body text-white bg-brand rounded hover:bg-brand-hover"
+                className="btn-primary"
               >
                 确认执行处置
               </button>
